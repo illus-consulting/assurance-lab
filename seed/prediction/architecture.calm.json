@@ -1,0 +1,207 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "nodes": [
+    {
+      "unique-id": "prediction-service",
+      "node-type": "service",
+      "name": "Prediction service",
+      "description": "Scores failure risk per component"
+    },
+    {
+      "unique-id": "prediction-role",
+      "node-type": "workload-identity",
+      "name": "Prediction role",
+      "description": "The identity the service runs as"
+    },
+    {
+      "unique-id": "recall-fetcher",
+      "node-type": "scheduled-job",
+      "name": "Recall fetcher",
+      "description": "Nightly job that pulls public recall data"
+    },
+    {
+      "unique-id": "recall-source",
+      "node-type": "system",
+      "name": "Public recall source",
+      "description": "Public year-make-model recall data"
+    },
+    {
+      "unique-id": "vehicles-store",
+      "node-type": "database",
+      "name": "Vehicles store",
+      "description": "Vehicles, recalls and risk scores"
+    },
+    {
+      "unique-id": "trip-facts-store",
+      "node-type": "database",
+      "name": "Trip facts store",
+      "description": "Owned by the trips repo"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "prediction-reads-facts",
+      "description": "Reads trip facts",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "prediction-service"
+          },
+          "destination": {
+            "node": "trip-facts-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "prediction-reads-vehicles",
+      "description": "Reads vehicles and writes risk scores",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "prediction-service"
+          },
+          "destination": {
+            "node": "vehicles-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "prediction-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "fetcher-pulls-recalls",
+      "description": "Pulls public recall data",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "recall-fetcher"
+          },
+          "destination": {
+            "node": "recall-source"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "fetcher-writes-recalls",
+      "description": "Stores recall data",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "recall-fetcher"
+          },
+          "destination": {
+            "node": "vehicles-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "prediction-assumes-role",
+      "description": "The service runs as its role",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "prediction-service"
+          },
+          "destination": {
+            "node": "prediction-role"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

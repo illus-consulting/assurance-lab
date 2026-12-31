@@ -1,0 +1,14 @@
+diff --git a/a/deletion/deletion.go b/b/deletion/deletion.go
+index 8ff752f..9d1a888 100644
+--- a/a/deletion/deletion.go
++++ b/b/deletion/deletion.go
+@@ -15,9 +15,6 @@ func New() *Store {
+ 
+ // Put stores a raw point.
+ func (s *Store) Put(id string) {
+-	if s.requested {
+-		return // a point still in flight when deletion was requested is dropped
+-	}
+ 	s.raw[id] = true
+ }
+ 

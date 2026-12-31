@@ -1,0 +1,38 @@
+{
+  "component-definition": {
+    "uuid": "c9f56a08-70db-4a19-a5fd-2275a92f9a37",
+    "metadata": {
+      "title": "gateway components",
+      "last-modified": "2026-12-30T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.2.1"
+    },
+    "components": [
+      {
+        "uuid": "cbd97324-6669-4427-9565-a244b22a185f",
+        "type": "service",
+        "title": "gateway",
+        "description": "Serves the web app and the GraphQL API.",
+        "control-implementations": [
+          {
+            "uuid": "0d8f45df-72d1-4b76-bbd5-0705af3ed4ab",
+            "source": "https://policy.lab.example/oscal/profile.json",
+            "description": "Lab profile",
+            "implemented-requirements": [
+              {
+                "uuid": "ad6be1f0-48f9-4bca-93a1-d5a0459e22e1",
+                "control-id": "sc-8",
+                "description": "Every connection uses TLS 1.3 and refuses plaintext."
+              },
+              {
+                "uuid": "723dde93-1402-437a-bfdf-000018a2c0be",
+                "control-id": "ac-3",
+                "description": "Each sensitive connection accepts one named identity."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

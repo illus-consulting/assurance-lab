@@ -1,0 +1,257 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "nodes": [
+    {
+      "unique-id": "driver",
+      "node-type": "actor",
+      "name": "Driver",
+      "description": "Uses the web app"
+    },
+    {
+      "unique-id": "web-gateway",
+      "node-type": "service",
+      "name": "Web gateway",
+      "description": "Internet-facing web app and GraphQL API"
+    },
+    {
+      "unique-id": "gateway-role",
+      "node-type": "workload-identity",
+      "name": "Gateway role",
+      "description": "The identity the gateway runs as"
+    },
+    {
+      "unique-id": "accounts-store",
+      "node-type": "database",
+      "name": "Accounts store",
+      "description": "Driver accounts and preferences"
+    },
+    {
+      "unique-id": "prediction-service",
+      "node-type": "service",
+      "name": "Prediction service",
+      "description": "Owned by the prediction repo"
+    },
+    {
+      "unique-id": "sharing-function",
+      "node-type": "function",
+      "name": "Sharing function",
+      "description": "Owned by the sharing repo"
+    },
+    {
+      "unique-id": "trip-facts-store",
+      "node-type": "database",
+      "name": "Trip facts store",
+      "description": "Owned by the trips repo"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "driver-uses-gateway",
+      "description": "The driver signs in and uses the app",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "driver"
+          },
+          "destination": {
+            "node": "web-gateway"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "driver-session"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "gateway-reads-accounts",
+      "description": "Reads accounts and preferences",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-gateway"
+          },
+          "destination": {
+            "node": "accounts-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "gateway-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "gateway-calls-prediction",
+      "description": "Asks for risk scores",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-gateway"
+          },
+          "destination": {
+            "node": "prediction-service"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "gateway-calls-sharing",
+      "description": "Creates share links",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-gateway"
+          },
+          "destination": {
+            "node": "sharing-function"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "gateway-reads-facts",
+      "description": "Reads trips for the trip list",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-gateway"
+          },
+          "destination": {
+            "node": "trip-facts-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "gateway-assumes-role",
+      "description": "The gateway runs as its role",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-gateway"
+          },
+          "destination": {
+            "node": "gateway-role"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

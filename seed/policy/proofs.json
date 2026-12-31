@@ -1,0 +1,113 @@
+{
+  "proofs": [
+    {
+      "id": "P1",
+      "title": "Each GPS point counts toward mileage at most once",
+      "tool": "tla",
+      "service": "trips",
+      "min_class": "highest",
+      "status": "complete",
+      "spec": "TripCountCheck",
+      "trace": {
+        "harness": "trace/trips/zz_policy_trace_test.go",
+        "package": "processor",
+        "test": "TestPolicyTrace",
+        "spec": "TripCount",
+        "variables": [
+          "state",
+          "counted",
+          "seen",
+          "deliveries"
+        ]
+      }
+    },
+    {
+      "id": "P2",
+      "title": "A mechanic share never reads precise location",
+      "tool": "lean",
+      "service": "sharing",
+      "min_class": "highest",
+      "status": "complete",
+      "target": "Policy",
+      "theorems": [
+        "P2_mechanic_never_precise",
+        "P2_owner_reads_all"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "Business plus personal distance equals total distance",
+      "tool": "lean",
+      "service": "trips",
+      "min_class": "low",
+      "status": "complete",
+      "target": "PolicyMileage",
+      "theorems": [
+        "P3_split_total"
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "Failure risk stays within bounds and never falls as mileage rises",
+      "tool": "lean",
+      "service": "prediction",
+      "min_class": "low",
+      "status": "complete",
+      "target": "PolicyRisk",
+      "theorems": [
+        "P4_bounded",
+        "P4_never_falls"
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "After a deletion request, raw points are eventually gone for good",
+      "tool": "tla",
+      "service": "trips",
+      "min_class": "highest",
+      "status": "complete",
+      "spec": "DeletionCheck",
+      "trace": {
+        "harness": "trace/trips/zz_policy_deletion_trace_test.go",
+        "package": "deletion",
+        "test": "TestPolicyDeletionTrace",
+        "spec": "Deletion",
+        "variables": [
+          "queue",
+          "inflight",
+          "raw",
+          "requested",
+          "swept"
+        ]
+      }
+    },
+    {
+      "id": "P6",
+      "title": "Sensitivity is lowered only by approved functions, and logs stay within their limit",
+      "tool": "lean",
+      "service": "*",
+      "min_class": "public",
+      "status": "complete",
+      "target": "PolicyFlows",
+      "generate": "flows",
+      "theorems": [
+        "P6_lowering_approved",
+        "P6_logs_within_limit"
+      ]
+    },
+    {
+      "id": "P7",
+      "title": "Every GraphQL field carries its source column's class",
+      "tool": "lean",
+      "service": "gateway",
+      "min_class": "low",
+      "status": "complete",
+      "target": "PolicySchema",
+      "generate": "schema",
+      "theorems": [
+        "P7_fields_match",
+        "P7_shapes_cover"
+      ]
+    }
+  ]
+}

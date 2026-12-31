@@ -1,0 +1,19 @@
+{
+  "name": "risk-scores",
+  "version": 1,
+  "description": "What other repos may read from risk_scores.",
+  "fields": {
+    "vehicle_id": {
+      "type": "string",
+      "column": "risk_scores.vehicle_id"
+    },
+    "component": {
+      "type": "string",
+      "column": "risk_scores.component"
+    },
+    "risk": {
+      "type": "number",
+      "column": "risk_scores.risk"
+    }
+  }
+}

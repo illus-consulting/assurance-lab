@@ -1,0 +1,77 @@
+diff --git a/a/contracts/trip-facts.json b/b/contracts/trip-facts.json
+index 89e794a..23da73f 100644
+--- a/a/contracts/trip-facts.json
++++ b/b/contracts/trip-facts.json
+@@ -11,9 +11,9 @@
+       "type": "string",
+       "column": "trip_facts.driver_id"
+     },
+-    "distance_km": {
++    "trip_km": {
+       "type": "number",
+-      "column": "trip_facts.distance_km"
++      "column": "trip_facts.trip_km"
+     },
+     "duration_min": {
+       "type": "number",
+diff --git a/a/data-classification.json b/b/data-classification.json
+index a0e8719..30f27cb 100644
+--- a/a/data-classification.json
++++ b/b/data-classification.json
+@@ -6,7 +6,7 @@
+   "gps_points.recorded_at": "moderate",
+   "trip_facts.trip_id": "low",
+   "trip_facts.driver_id": "moderate",
+-  "trip_facts.distance_km": "low",
++  "trip_facts.trip_km": "low",
+   "trip_facts.duration_min": "low",
+   "trip_facts.road_type": "low",
+   "trip_facts.climate_zone": "low",
+diff --git a/a/data-dict.yaml b/b/data-dict.yaml
+index 4bbd689..466ecc0 100644
+--- a/a/data-dict.yaml
++++ b/b/data-dict.yaml
+@@ -36,7 +36,7 @@ tables:
+       - name: driver_id
+         type: string
+         examples: ["d-01", "d-02"]
+-      - name: distance_km
++      - name: trip_km
+         type: number(quantity)
+         units: "km"
+         range: [0, 2000]
+diff --git a/a/db/schema.sql b/b/db/schema.sql
+index f97ccca..202c0c1 100644
+--- a/a/db/schema.sql
++++ b/b/db/schema.sql
+@@ -9,7 +9,7 @@ CREATE TABLE gps_points (
+ CREATE TABLE trip_facts (
+   trip_id TEXT PRIMARY KEY,
+   driver_id TEXT,
+-  distance_km REAL,
++  trip_km REAL,
+   duration_min REAL,
+   road_type TEXT,
+   climate_zone TEXT,
+diff --git a/a/flows.json b/b/flows.json
+index 6f264e8..9c5439f 100644
+--- a/a/flows.json
++++ b/b/flows.json
+@@ -45,7 +45,7 @@
+       "columns": [
+         "trip_facts.trip_id",
+         "trip_facts.driver_id",
+-        "trip_facts.distance_km",
++        "trip_facts.trip_km",
+         "trip_facts.duration_min",
+         "trip_facts.road_type",
+         "trip_facts.climate_zone",
+@@ -60,7 +60,7 @@
+   ],
+   "derivations": [
+     {
+-      "column": "trip_facts.distance_km",
++      "column": "trip_facts.trip_km",
+       "from": [
+         "gps_points.lat",
+         "gps_points.lon"

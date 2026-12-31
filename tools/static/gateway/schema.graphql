@@ -1,0 +1,39 @@
+# Each field carries the sensitivity class of its source column.
+# schema-sources.json names the source column of each field. Proof P7 checks the two agree.
+directive @sensitivity(class: SensitivityClass!) on FIELD_DEFINITION
+
+enum SensitivityClass { PUBLIC LOW MODERATE HIGH HIGHEST }
+
+type Account {
+  id: ID! @sensitivity(class: LOW)
+  email: String! @sensitivity(class: HIGH)
+  displayName: String @sensitivity(class: MODERATE)
+}
+
+type Trip {
+  id: ID! @sensitivity(class: LOW)
+  distanceKm: Float! @sensitivity(class: LOW)
+  durationMin: Float! @sensitivity(class: LOW)
+  roadType: String! @sensitivity(class: LOW)
+  business: Boolean! @sensitivity(class: LOW)
+}
+
+type RiskScore {
+  component: String! @sensitivity(class: LOW)
+  risk: Float! @sensitivity(class: LOW)
+}
+
+type ShareLink {
+  id: ID! @sensitivity(class: LOW)
+  expiresAt: String! @sensitivity(class: LOW)
+}
+
+type Query {
+  me: Account @sensitivity(class: HIGH)
+  trips: [Trip!]! @sensitivity(class: LOW)
+  risk(vehicleId: ID!): [RiskScore!]! @sensitivity(class: LOW)
+}
+
+type Mutation {
+  createShareLink(vehicleId: ID!): ShareLink! @sensitivity(class: LOW)
+}

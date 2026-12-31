@@ -1,0 +1,15 @@
+{
+  "paths": [
+    "contracts/zz_*",
+    "tla/*Check.tla",
+    "tla/*Trace.tla",
+    "tla/*.cfg",
+    "lean/Policy*.lean",
+    "lean/lakefile.toml",
+    "lean/lean-toolchain",
+    "lean/Axioms.lean",
+    "lean/Flows.lean",
+    "lean/Schema.lean",
+    "*/zz_policy_*"
+  ]
+}

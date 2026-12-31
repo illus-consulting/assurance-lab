@@ -1,0 +1,46 @@
+{
+  "connections": {
+    "driver-uses-gateway": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "driver-session"
+      ]
+    },
+    "gateway-reads-accounts": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "gateway-role"
+      ]
+    },
+    "gateway-calls-prediction": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "gateway-calls-sharing": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "gateway-reads-facts": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "gateway-assumes-role": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    }
+  }
+}

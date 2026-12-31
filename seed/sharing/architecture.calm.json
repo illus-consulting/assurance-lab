@@ -1,0 +1,149 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "nodes": [
+    {
+      "unique-id": "mechanic",
+      "node-type": "actor",
+      "name": "Mechanic",
+      "description": "Opens a share link"
+    },
+    {
+      "unique-id": "sharing-function",
+      "node-type": "function",
+      "name": "Sharing function",
+      "description": "Started once per link request"
+    },
+    {
+      "unique-id": "sharing-role",
+      "node-type": "workload-identity",
+      "name": "Sharing role",
+      "description": "The identity the function runs as"
+    },
+    {
+      "unique-id": "service-history-store",
+      "node-type": "database",
+      "name": "Service history store",
+      "description": "Share links and service records"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "mechanic-opens-link",
+      "description": "The mechanic opens a share link",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mechanic"
+          },
+          "destination": {
+            "node": "sharing-function"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "share-link-token"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "sharing-reads-history",
+      "description": "Reads the link and the service records",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "sharing-function"
+          },
+          "destination": {
+            "node": "service-history-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "sharing-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "sharing-assumes-role",
+      "description": "The function runs as its role",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "sharing-function"
+          },
+          "destination": {
+            "node": "sharing-role"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

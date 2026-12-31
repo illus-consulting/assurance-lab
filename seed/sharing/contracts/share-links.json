@@ -1,0 +1,19 @@
+{
+  "name": "share-links",
+  "version": 1,
+  "description": "What other repos may read from share_links.",
+  "fields": {
+    "link_id": {
+      "type": "string",
+      "column": "share_links.link_id"
+    },
+    "vehicle_id": {
+      "type": "string",
+      "column": "share_links.vehicle_id"
+    },
+    "expires_at": {
+      "type": "string",
+      "column": "share_links.expires_at"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+diff --git a/a/architecture.calm.json b/b/architecture.calm.json
+index 16f45fe..9b25c0c 100644
+--- a/a/architecture.calm.json
++++ b/b/architecture.calm.json
+@@ -36,6 +36,12 @@
+       "node-type": "database",
+       "name": "Trip facts store",
+       "description": "Owned by the trips repo"
++    },
++    {
++      "unique-id": "raw-points-store",
++      "node-type": "database",
++      "name": "Raw points store",
++      "description": "Owned by the trips repo"
+     }
+   ],
+   "relationships": [
+@@ -202,6 +208,21 @@
+           ]
+         }
+       }
++    },
++    {
++      "unique-id": "prediction-reads-raw-points",
++      "description": "Reads raw GPS points directly",
++      "relationship-type": {
++        "connects": {
++          "source": {
++            "node": "prediction-service"
++          },
++          "destination": {
++            "node": "raw-points-store"
++          }
++        }
++      },
++      "protocol": "TLS"
+     }
+   ]
+ }
+diff --git a/a/deploy/deployment.json b/b/deploy/deployment.json
+index 597556f..ce3e431 100644
+--- a/a/deploy/deployment.json
++++ b/b/deploy/deployment.json
+@@ -32,6 +32,12 @@
+         "min_version": "1.3",
+         "forced": true
+       }
++    },
++    "prediction-reads-raw-points": {
++      "tls": {
++        "min_version": "1.3",
++        "forced": true
++      }
+     }
+   }
+ }
+diff --git a/a/flows.json b/b/flows.json
+index 239468c..9300e75 100644
+--- a/a/flows.json
++++ b/b/flows.json
+@@ -46,6 +46,14 @@
+     {
+       "relationship": "prediction-assumes-role",
+       "columns": []
++    },
++    {
++      "relationship": "prediction-reads-raw-points",
++      "columns": [
++        "trips:gps_points.lat",
++        "trips:gps_points.lon",
++        "trips:gps_points.recorded_at"
++      ]
+     }
+   ],
+   "derivations": [
+diff --git a/a/risk/risk.go b/b/risk/risk.go
+index ccf460a..f0c8f52 100644
+--- a/a/risk/risk.go
++++ b/b/risk/risk.go
+@@ -1,7 +1,7 @@
+ // Package risk estimates the chance that a component fails soon.
+ package risk
+ 
+-// Inputs come from trip facts.
++// Inputs come from trip facts, and from raw GPS points for a finer road-type guess.
+ type Inputs struct {
+ 	OdometerKm      int
+ 	HighwayPermille int // share of distance driven on highways, in thousandths

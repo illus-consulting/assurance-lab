@@ -1,0 +1,25 @@
+diff --git a/a/flows.json b/b/flows.json
+index 6f264e8..cbcc765 100644
+--- a/a/flows.json
++++ b/b/flows.json
+@@ -111,6 +111,10 @@
+     {
+       "field": "event",
+       "column": null
++    },
++    {
++      "field": "request_body",
++      "column": "gps_points.lat"
+     }
+   ]
+ }
+diff --git a/a/processor/logging.go b/b/processor/logging.go
+index 3b34eca..87cdd25 100644
+--- a/a/processor/logging.go
++++ b/b/processor/logging.go
+@@ -1,4 +1,4 @@
+ package processor
+ 
+ // LogFields lists what the processor writes to its log. flows.json records the same list.
+-var LogFields = []string{"point_id", "trip_id", "event"}
++var LogFields = []string{"point_id", "trip_id", "event", "request_body"}

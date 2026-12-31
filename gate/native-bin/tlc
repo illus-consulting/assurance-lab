@@ -1,0 +1,3 @@
+#!/bin/sh
+# Native runner only: TLC from a local jar. Set LAB_TLA_JAR, or run make native-tools.
+exec java -XX:+UseParallelGC -cp "${LAB_TLA_JAR:-$LAB_STATE/tools/tla2tools.jar}" tlc2.TLC "$@"

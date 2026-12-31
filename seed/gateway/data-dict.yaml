@@ -1,0 +1,31 @@
+$version: 0.1.0
+$learn_more: https://data-dict.tidyverse.org/
+name: gateway
+description: "Serves the web app and the GraphQL API. All data in this lab is synthetic."
+tables:
+  - name: accounts
+    description: "Each row is one driver account."
+    columns:
+      - name: account_id
+        type: string
+        constraints: [primary_key]
+        examples: ["a-001", "a-002"]
+      - name: email
+        type: string
+        examples: ["driver1@lab.example", "driver2@lab.example"]
+        display: restricted
+      - name: display_name
+        type: string
+        examples: ["Driver One", "Driver Two"]
+      - name: created_at
+        type: datetime
+        range: ["2026-01-01T00:00:00Z", "2026-12-31T23:59:59Z"]
+  - name: preferences
+    description: "Each row holds one account's display preferences."
+    columns:
+      - name: account_id
+        type: string
+        examples: ["a-001", "a-002"]
+      - name: units
+        type: enum
+        values: ["km", "mi"]

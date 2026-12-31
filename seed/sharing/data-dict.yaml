@@ -1,0 +1,42 @@
+$version: 0.1.0
+$learn_more: https://data-dict.tidyverse.org/
+name: sharing
+description: "Lets a driver share service history with a mechanic through a link. All data in this lab is synthetic."
+tables:
+  - name: share_links
+    description: "Each row is one share link a driver created for a mechanic."
+    columns:
+      - name: link_id
+        type: string
+        constraints: [primary_key]
+        examples: ["l-001", "l-002"]
+      - name: token
+        type: string
+        examples: ["example-token-1", "example-token-2"]
+        display: restricted
+      - name: vehicle_id
+        type: string
+        examples: ["v-001", "v-002"]
+      - name: expires_at
+        type: datetime
+        range: ["2026-01-01T00:00:00Z", "2027-12-31T23:59:59Z"]
+  - name: service_records
+    description: "Each row is one maintenance visit."
+    columns:
+      - name: record_id
+        type: string
+        constraints: [primary_key]
+        examples: ["s-001", "s-002"]
+      - name: vehicle_id
+        type: string
+        examples: ["v-001", "v-002"]
+      - name: performed_on
+        type: date
+        range: ["2020-01-01", "2026-12-31"]
+      - name: description
+        type: string
+        examples: ["Brake pads replaced", "Tire rotation"]
+      - name: odometer_km
+        type: number(quantity)
+        units: "km"
+        range: [0, 600000]

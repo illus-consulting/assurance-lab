@@ -1,0 +1,4 @@
+.lab/
+work/
+.build/
+__pycache__/

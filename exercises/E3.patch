@@ -1,0 +1,43 @@
+diff --git a/a/processor/processor.go b/b/processor/processor.go
+index c97ef55..5f6f446 100644
+--- a/a/processor/processor.go
++++ b/b/processor/processor.go
+@@ -26,13 +26,12 @@ func (p *Processor) Handle(pt Point) bool {
+ 	if p.seen[pt.ID] {
+ 		return false
+ 	}
+-	p.seen[pt.ID] = true // marked together with the count
+ 	p.km[pt.TripID] += pt.Km
+ 	return true
+ }
+ 
+ // Ack tells the queue the point is done.
+-func (p *Processor) Ack(id string) {}
++func (p *Processor) Ack(id string) { p.seen[id] = true }
+ 
+ // TripKm returns the distance counted for a trip so far.
+ func (p *Processor) TripKm(trip string) float64 {
+diff --git a/a/tla/TripCount.tla b/b/tla/TripCount.tla
+index 8bccad8..87511a8 100644
+--- a/a/tla/TripCount.tla
++++ b/b/tla/TripCount.tla
+@@ -20,8 +20,7 @@ Deliver(p) == /\ state[p] = "queued" /\ deliveries[p] < MaxDeliveries
+ Count(p) == /\ state[p] = "inflight" /\ p \notin seen
+             /\ state' = [state EXCEPT ![p] = "counted"]
+             /\ counted' = [counted EXCEPT ![p] = @ + 1]
+-            /\ seen' = seen \cup {p}
+-            /\ UNCHANGED deliveries
++            /\ UNCHANGED <<deliveries, seen>>
+ 
+ \* Handle, repeat delivery: ignore it.
+ Skip(p) == /\ state[p] = "inflight" /\ p \in seen
+@@ -30,7 +29,8 @@ Skip(p) == /\ state[p] = "inflight" /\ p \in seen
+ 
+ Ack(p) == /\ state[p] = "counted"
+           /\ state' = [state EXCEPT ![p] = "acked"]
+-          /\ UNCHANGED <<counted, seen, deliveries>> \* ack
++          /\ seen' = seen \cup {p}
++          /\ UNCHANGED <<counted, deliveries>> \* ack
+ 
+ CrashBeforeAck(p) == /\ state[p] = "counted"
+                      /\ state' = [state EXCEPT ![p] = "queued"]

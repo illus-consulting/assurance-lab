@@ -1,0 +1,116 @@
+{
+  "flows": [
+    {
+      "relationship": "driver-sends-points",
+      "columns": [
+        "gps_points.point_id",
+        "gps_points.driver_id",
+        "gps_points.lat",
+        "gps_points.lon",
+        "gps_points.recorded_at"
+      ]
+    },
+    {
+      "relationship": "ingest-enqueues-points",
+      "columns": [
+        "gps_points.point_id",
+        "gps_points.driver_id",
+        "gps_points.lat",
+        "gps_points.lon",
+        "gps_points.recorded_at"
+      ]
+    },
+    {
+      "relationship": "queue-triggers-processor",
+      "columns": [
+        "gps_points.point_id",
+        "gps_points.driver_id",
+        "gps_points.lat",
+        "gps_points.lon",
+        "gps_points.recorded_at"
+      ]
+    },
+    {
+      "relationship": "processor-writes-raw",
+      "columns": [
+        "gps_points.point_id",
+        "gps_points.driver_id",
+        "gps_points.lat",
+        "gps_points.lon",
+        "gps_points.recorded_at"
+      ]
+    },
+    {
+      "relationship": "processor-writes-facts",
+      "columns": [
+        "trip_facts.trip_id",
+        "trip_facts.driver_id",
+        "trip_facts.distance_km",
+        "trip_facts.duration_min",
+        "trip_facts.road_type",
+        "trip_facts.climate_zone",
+        "trip_facts.start_cell",
+        "trip_facts.business"
+      ]
+    },
+    {
+      "relationship": "processor-assumes-role",
+      "columns": []
+    }
+  ],
+  "derivations": [
+    {
+      "column": "trip_facts.distance_km",
+      "from": [
+        "gps_points.lat",
+        "gps_points.lon"
+      ],
+      "via": "summarize"
+    },
+    {
+      "column": "trip_facts.duration_min",
+      "from": [
+        "gps_points.recorded_at"
+      ],
+      "via": "summarize"
+    },
+    {
+      "column": "trip_facts.road_type",
+      "from": [
+        "gps_points.lat",
+        "gps_points.lon"
+      ],
+      "via": "summarize"
+    },
+    {
+      "column": "trip_facts.climate_zone",
+      "from": [
+        "gps_points.lat",
+        "gps_points.lon"
+      ],
+      "via": "summarize"
+    },
+    {
+      "column": "trip_facts.start_cell",
+      "from": [
+        "gps_points.lat",
+        "gps_points.lon"
+      ],
+      "via": "coarsen"
+    }
+  ],
+  "logs": [
+    {
+      "field": "point_id",
+      "column": "gps_points.point_id"
+    },
+    {
+      "field": "trip_id",
+      "column": "trip_facts.trip_id"
+    },
+    {
+      "field": "event",
+      "column": null
+    }
+  ]
+}

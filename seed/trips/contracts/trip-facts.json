@@ -1,0 +1,39 @@
+{
+  "name": "trip-facts",
+  "version": 1,
+  "description": "What other repos may read from trip_facts.",
+  "fields": {
+    "trip_id": {
+      "type": "string",
+      "column": "trip_facts.trip_id"
+    },
+    "driver_id": {
+      "type": "string",
+      "column": "trip_facts.driver_id"
+    },
+    "distance_km": {
+      "type": "number",
+      "column": "trip_facts.distance_km"
+    },
+    "duration_min": {
+      "type": "number",
+      "column": "trip_facts.duration_min"
+    },
+    "road_type": {
+      "type": "string",
+      "column": "trip_facts.road_type"
+    },
+    "climate_zone": {
+      "type": "string",
+      "column": "trip_facts.climate_zone"
+    },
+    "start_cell": {
+      "type": "string",
+      "column": "trip_facts.start_cell"
+    },
+    "business": {
+      "type": "boolean",
+      "column": "trip_facts.business"
+    }
+  }
+}

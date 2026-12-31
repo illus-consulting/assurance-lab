@@ -1,0 +1,61 @@
+$version: 0.1.0
+$learn_more: https://data-dict.tidyverse.org/
+name: prediction
+description: "Estimates failure risk from trip facts, vehicle history and public recall data. All data in this lab is synthetic."
+tables:
+  - name: vehicles
+    description: "Each row is one vehicle a driver has registered."
+    columns:
+      - name: vehicle_id
+        type: string
+        constraints: [primary_key]
+        examples: ["v-001", "v-002"]
+      - name: vin
+        type: string
+        examples: ["1LABEXAMPLE000001", "1LABEXAMPLE000002"]
+        display: restricted
+      - name: make
+        type: string
+        examples: ["Example Motors", "Sample Auto"]
+      - name: model
+        type: string
+        examples: ["Roadster", "Hauler"]
+      - name: model_year
+        type: number(ordinal)
+        range: [1990, 2027]
+      - name: odometer_km
+        type: number(quantity)
+        units: "km"
+        range: [0, 600000]
+  - name: recalls
+    description: "Each row is one public recall for a year, make and model."
+    columns:
+      - name: recall_id
+        type: string
+        constraints: [primary_key]
+        examples: ["r-2026-001", "r-2026-002"]
+      - name: make
+        type: string
+        examples: ["Example Motors", "Sample Auto"]
+      - name: model
+        type: string
+        examples: ["Roadster", "Hauler"]
+      - name: model_year
+        type: number(ordinal)
+        range: [1990, 2027]
+      - name: component
+        type: enum
+        values: ["brakes", "battery", "tires", "suspension"]
+  - name: risk_scores
+    description: "Each row is the current failure risk for one component of one vehicle."
+    columns:
+      - name: vehicle_id
+        type: string
+        examples: ["v-001", "v-002"]
+      - name: component
+        type: enum
+        values: ["brakes", "battery", "tires", "suspension"]
+      - name: risk
+        type: number(quantity)
+        units: "probability"
+        range: [0, 1]

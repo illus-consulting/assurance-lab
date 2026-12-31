@@ -1,0 +1,16 @@
+{
+  "vehicles.vehicle_id": "low",
+  "vehicles.vin": "high",
+  "vehicles.make": "low",
+  "vehicles.model": "low",
+  "vehicles.model_year": "low",
+  "vehicles.odometer_km": "low",
+  "recalls.recall_id": "public",
+  "recalls.make": "public",
+  "recalls.model": "public",
+  "recalls.model_year": "public",
+  "recalls.component": "public",
+  "risk_scores.vehicle_id": "low",
+  "risk_scores.component": "low",
+  "risk_scores.risk": "low"
+}

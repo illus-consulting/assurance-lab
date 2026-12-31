@@ -1,0 +1,8 @@
+{
+  "trips:trip-facts": [
+    "trip_id",
+    "distance_km",
+    "road_type",
+    "climate_zone"
+  ]
+}

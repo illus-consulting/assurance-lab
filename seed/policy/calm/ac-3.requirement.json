@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://policy.lab.example/calm/ac-3.requirement.json",
+  "title": "AC-3 Access enforcement",
+  "type": "object",
+  "properties": {
+    "oscal-control-id": {
+      "const": "ac-3"
+    },
+    "allowed-identities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": [
+    "oscal-control-id",
+    "allowed-identities"
+  ]
+}

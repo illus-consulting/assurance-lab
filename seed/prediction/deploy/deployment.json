@@ -1,0 +1,37 @@
+{
+  "connections": {
+    "prediction-reads-facts": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "prediction-reads-vehicles": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "prediction-role"
+      ]
+    },
+    "fetcher-pulls-recalls": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "fetcher-writes-recalls": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "prediction-assumes-role": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    }
+  }
+}

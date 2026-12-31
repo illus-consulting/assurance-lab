@@ -1,0 +1,23 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "nodes": [
+    { "unique-id": "learner", "node-type": "actor", "name": "Learner", "description": "Edits a working clone and pushes" },
+    { "unique-id": "working-clones", "node-type": "git-clone", "name": "Working clones", "description": "work/: one clone per repo" },
+    { "unique-id": "local-remotes", "node-type": "git-remote", "name": "Local remotes", "description": ".lab/remotes/: one bare repo per seed, each with a pre-receive hook" },
+    { "unique-id": "gate", "node-type": "function", "name": "Gate", "description": "gate/lab.py, started once per push" },
+    { "unique-id": "check-containers", "node-type": "container-image", "name": "Check containers", "description": "One image per tool: py, calm, tla, lean, go" },
+    { "unique-id": "policy-remote", "node-type": "git-remote", "name": "Policy remote", "description": "The policy repo's main branch, the only source of rules" }
+  ],
+  "relationships": [
+    { "unique-id": "learner-edits-clone", "description": "Edits and commits",
+      "relationship-type": { "connects": { "source": { "node": "learner" }, "destination": { "node": "working-clones" } } } },
+    { "unique-id": "clone-pushes-remote", "description": "git push",
+      "relationship-type": { "connects": { "source": { "node": "working-clones" }, "destination": { "node": "local-remotes" } } } },
+    { "unique-id": "remote-starts-gate", "description": "The pre-receive hook starts the gate with the pushed commit",
+      "relationship-type": { "connects": { "source": { "node": "local-remotes" }, "destination": { "node": "gate" } } } },
+    { "unique-id": "gate-reads-policy", "description": "Reads rules from the policy main branch, never from the push",
+      "relationship-type": { "connects": { "source": { "node": "gate" }, "destination": { "node": "policy-remote" } } } },
+    { "unique-id": "gate-runs-checks", "description": "Runs each tool in its container",
+      "relationship-type": { "connects": { "source": { "node": "gate" }, "destination": { "node": "check-containers" } } } }
+  ]
+}

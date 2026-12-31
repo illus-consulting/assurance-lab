@@ -1,0 +1,57 @@
+$version: 0.1.0
+$learn_more: https://data-dict.tidyverse.org/
+name: trips
+description: "Ingests GPS points and turns them into trips. All data in this lab is synthetic."
+tables:
+  - name: gps_points
+    description: "Each row is one GPS point reported by a driver's phone. All points are kept until the driver deletes them."
+    columns:
+      - name: point_id
+        type: string
+        constraints: [primary_key]
+        examples: ["p-000001", "p-000002"]
+      - name: driver_id
+        type: string
+        examples: ["d-01", "d-02"]
+      - name: lat
+        type: number(quantity)
+        units: "degrees"
+        range: [-90, 90]
+        display: restricted
+      - name: lon
+        type: number(quantity)
+        units: "degrees"
+        range: [-180, 180]
+        display: restricted
+      - name: recorded_at
+        type: datetime
+        range: ["2026-01-01T00:00:00Z", "2026-12-31T23:59:59Z"]
+  - name: trip_facts
+    description: "Each row is one finished trip. Holds no precise location."
+    columns:
+      - name: trip_id
+        type: string
+        constraints: [primary_key]
+        examples: ["t-0001", "t-0002"]
+      - name: driver_id
+        type: string
+        examples: ["d-01", "d-02"]
+      - name: distance_km
+        type: number(quantity)
+        units: "km"
+        range: [0, 2000]
+      - name: duration_min
+        type: number(quantity)
+        units: "minutes"
+        range: [0, 1440]
+      - name: road_type
+        type: enum
+        values: ["city", "highway", "mixed"]
+      - name: climate_zone
+        type: enum
+        values: ["cold", "temperate", "hot"]
+      - name: start_cell
+        type: string
+        examples: ["c-3391-11742", "c-3402-11810"]
+      - name: business
+        type: boolean

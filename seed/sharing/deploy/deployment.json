@@ -1,0 +1,28 @@
+{
+  "connections": {
+    "mechanic-opens-link": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "share-link-token"
+      ]
+    },
+    "sharing-reads-history": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "sharing-role"
+      ]
+    },
+    "sharing-assumes-role": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    }
+  }
+}

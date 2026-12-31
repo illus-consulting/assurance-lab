@@ -1,0 +1,127 @@
+diff --git a/a/access/access.go b/b/access/access.go
+index a876ba0..ad71df5 100644
+--- a/a/access/access.go
++++ b/b/access/access.go
+@@ -30,7 +30,7 @@ func CanRead(v Viewer, f Field) bool {
+ 	case Odometer:
+ 		return true
+ 	case TripSummary:
+-		return false
++		return true
+ 	case PreciseLocation:
+ 		return false
+ 	}
+diff --git a/a/architecture.calm.json b/b/architecture.calm.json
+index 8c217b1..c5edbd9 100644
+--- a/a/architecture.calm.json
++++ b/b/architecture.calm.json
+@@ -24,6 +24,12 @@
+       "node-type": "database",
+       "name": "Service history store",
+       "description": "Share links and service records"
++    },
++    {
++      "unique-id": "trip-facts-store",
++      "node-type": "database",
++      "name": "Trip facts store",
++      "description": "Owned by the trips repo"
+     }
+   ],
+   "relationships": [
+@@ -144,6 +150,36 @@
+           ]
+         }
+       }
++    },
++    {
++      "unique-id": "sharing-reads-facts",
++      "description": "Reads trip distance and duration",
++      "relationship-type": {
++        "connects": {
++          "source": {
++            "node": "sharing-function"
++          },
++          "destination": {
++            "node": "trip-facts-store"
++          }
++        }
++      },
++      "protocol": "TLS",
++      "controls": {
++        "sc-8": {
++          "description": "Transmission confidentiality and integrity",
++          "requirements": [
++            {
++              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
++              "config": {
++                "oscal-control-id": "sc-8",
++                "min-tls-version": "1.3",
++                "force-tls": true
++              }
++            }
++          ]
++        }
++      }
+     }
+   ]
+ }
+diff --git a/a/consumes.json b/b/consumes.json
+index 0967ef4..06f1692 100644
+--- a/a/consumes.json
++++ b/b/consumes.json
+@@ -1 +1,6 @@
+-{}
++{
++  "trips:trip-facts": [
++    "distance_km",
++    "duration_min"
++  ]
++}
+diff --git a/a/deploy/deployment.json b/b/deploy/deployment.json
+index 5281c75..f353b66 100644
+--- a/a/deploy/deployment.json
++++ b/b/deploy/deployment.json
+@@ -23,6 +23,12 @@
+         "min_version": "1.3",
+         "forced": true
+       }
++    },
++    "sharing-reads-facts": {
++      "tls": {
++        "min_version": "1.3",
++        "forced": true
++      }
+     }
+   }
+ }
+diff --git a/a/flows.json b/b/flows.json
+index dc20004..629da05 100644
+--- a/a/flows.json
++++ b/b/flows.json
+@@ -26,6 +26,13 @@
+     {
+       "relationship": "sharing-assumes-role",
+       "columns": []
++    },
++    {
++      "relationship": "sharing-reads-facts",
++      "columns": [
++        "trips:trip_facts.distance_km",
++        "trips:trip_facts.duration_min"
++      ]
+     }
+   ],
+   "derivations": [],
+diff --git a/a/lean/Sharing.lean b/b/lean/Sharing.lean
+index 84a6a21..9b92a03 100644
+--- a/a/lean/Sharing.lean
++++ b/b/lean/Sharing.lean
+@@ -13,7 +13,7 @@ def canRead : Viewer → Field → Bool
+   | .owner, _ => true
+   | .mechanic, .serviceHistory => true
+   | .mechanic, .odometer => true
+-  | .mechanic, .tripSummary => false
++  | .mechanic, .tripSummary => true
+   | .mechanic, .preciseLocation => false
+ 
+ theorem mechanic_never_precise : canRead .mechanic .preciseLocation = false := by decide

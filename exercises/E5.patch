@@ -1,0 +1,28 @@
+diff --git a/a/data-dict.yaml b/b/data-dict.yaml
+index 4bbd689..72e3d67 100644
+--- a/a/data-dict.yaml
++++ b/b/data-dict.yaml
+@@ -26,6 +26,9 @@ tables:
+       - name: recorded_at
+         type: datetime
+         range: ["2026-01-01T00:00:00Z", "2026-12-31T23:59:59Z"]
++      - name: home_place
++        type: string
++        examples: ["c-3391-11742", "c-3402-11810"]
+   - name: trip_facts
+     description: "Each row is one finished trip. Holds no precise location."
+     columns:
+diff --git a/a/db/schema.sql b/b/db/schema.sql
+index f97ccca..0ccf540 100644
+--- a/a/db/schema.sql
++++ b/b/db/schema.sql
+@@ -3,7 +3,8 @@ CREATE TABLE gps_points (
+   driver_id TEXT,
+   lat REAL,
+   lon REAL,
+-  recorded_at TIMESTAMP
++  recorded_at TIMESTAMP,
++  home_place TEXT
+ );
+ 
+ CREATE TABLE trip_facts (

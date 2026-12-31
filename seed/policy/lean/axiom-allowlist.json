@@ -1,0 +1,7 @@
+{
+  "axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

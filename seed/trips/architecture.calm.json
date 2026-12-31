@@ -1,0 +1,285 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "nodes": [
+    {
+      "unique-id": "driver-app",
+      "node-type": "actor",
+      "name": "Driver app",
+      "description": "The driver's phone"
+    },
+    {
+      "unique-id": "ingest-api",
+      "node-type": "service",
+      "name": "Ingest API",
+      "description": "Internet-facing API that accepts GPS points"
+    },
+    {
+      "unique-id": "ingest-queue",
+      "node-type": "queue",
+      "name": "Ingest queue",
+      "description": "Holds raw GPS points until they are processed"
+    },
+    {
+      "unique-id": "trip-processor",
+      "node-type": "function",
+      "name": "Trip processor",
+      "description": "Started once per queue event"
+    },
+    {
+      "unique-id": "trip-processor-role",
+      "node-type": "workload-identity",
+      "name": "Trip processor role",
+      "description": "The only identity that reads raw points"
+    },
+    {
+      "unique-id": "raw-points-store",
+      "node-type": "database",
+      "name": "Raw points store",
+      "description": "Precise location. One reader"
+    },
+    {
+      "unique-id": "trip-facts-store",
+      "node-type": "database",
+      "name": "Trip facts store",
+      "description": "Distance, duration and coarse location"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "driver-sends-points",
+      "description": "The app uploads GPS points",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "driver-app"
+          },
+          "destination": {
+            "node": "ingest-api"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "driver-session"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "ingest-enqueues-points",
+      "description": "The API queues each point",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "ingest-api"
+          },
+          "destination": {
+            "node": "ingest-queue"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "ingest-api-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "queue-triggers-processor",
+      "description": "Each queued point starts the function",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "ingest-queue"
+          },
+          "destination": {
+            "node": "trip-processor"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "trip-processor-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "processor-writes-raw",
+      "description": "The function stores the raw point",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "trip-processor"
+          },
+          "destination": {
+            "node": "raw-points-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "trip-processor-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "processor-writes-facts",
+      "description": "The function stores trip facts",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "trip-processor"
+          },
+          "destination": {
+            "node": "trip-facts-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "processor-assumes-role",
+      "description": "The function runs as its role",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "trip-processor"
+          },
+          "destination": {
+            "node": "trip-processor-role"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+diff --git a/a/schema-sources.json b/b/schema-sources.json
+index 779a6e0..c917570 100644
+--- a/a/schema-sources.json
++++ b/b/schema-sources.json
+@@ -10,5 +10,7 @@
+   "RiskScore.component": "prediction:risk_scores.component",
+   "RiskScore.risk": "prediction:risk_scores.risk",
+   "ShareLink.id": "sharing:share_links.link_id",
+-  "ShareLink.expiresAt": "sharing:share_links.expires_at"
++  "ShareLink.expiresAt": "sharing:share_links.expires_at",
++  "Trip.startLat": "trips:gps_points.lat",
++  "Trip.startLon": "trips:gps_points.lon"
+ }
+diff --git a/a/schema.graphql b/b/schema.graphql
+index bb5eb7e..89f57a1 100644
+--- a/a/schema.graphql
++++ b/b/schema.graphql
+@@ -16,6 +16,8 @@ type Trip {
+   durationMin: Float! @sensitivity(class: LOW)
+   roadType: String! @sensitivity(class: LOW)
+   business: Boolean! @sensitivity(class: LOW)
++  startLat: Float
++  startLon: Float
+ }
+ 
+ type RiskScore {

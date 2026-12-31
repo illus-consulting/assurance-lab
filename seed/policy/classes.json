@@ -1,0 +1,11 @@
+{
+  "order": [
+    "public",
+    "low",
+    "moderate",
+    "high",
+    "highest"
+  ],
+  "restricted_from": "high",
+  "max_log_class": "low"
+}

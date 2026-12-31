@@ -1,0 +1,4 @@
+#!/bin/sh
+# Native runner only: the CALM CLI. Set LAB_CALM_BIN to an installed binary, or npx fetches the pinned version.
+if [ -n "$LAB_CALM_BIN" ]; then exec "$LAB_CALM_BIN" "$@"; fi
+exec npx --yes @finos/calm-cli@1.78.1 "$@"

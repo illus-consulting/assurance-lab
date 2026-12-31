@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://policy.lab.example/calm/sc-8.requirement.json",
+  "title": "SC-8 Transmission confidentiality and integrity",
+  "type": "object",
+  "properties": {
+    "oscal-control-id": {
+      "const": "sc-8"
+    },
+    "min-tls-version": {
+      "enum": [
+        "1.2",
+        "1.3"
+      ]
+    },
+    "force-tls": {
+      "const": true
+    }
+  },
+  "required": [
+    "oscal-control-id",
+    "min-tls-version",
+    "force-tls"
+  ]
+}

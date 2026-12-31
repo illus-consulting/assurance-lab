@@ -1,0 +1,63 @@
+{
+  "flows": [
+    {
+      "relationship": "driver-uses-gateway",
+      "columns": [
+        "accounts.email",
+        "accounts.display_name",
+        "preferences.units"
+      ]
+    },
+    {
+      "relationship": "gateway-reads-accounts",
+      "columns": [
+        "accounts.account_id",
+        "accounts.email",
+        "accounts.display_name",
+        "accounts.created_at",
+        "preferences.account_id",
+        "preferences.units"
+      ]
+    },
+    {
+      "relationship": "gateway-calls-prediction",
+      "columns": [
+        "prediction:risk_scores.vehicle_id",
+        "prediction:risk_scores.component",
+        "prediction:risk_scores.risk"
+      ]
+    },
+    {
+      "relationship": "gateway-calls-sharing",
+      "columns": [
+        "sharing:share_links.link_id",
+        "sharing:share_links.vehicle_id"
+      ]
+    },
+    {
+      "relationship": "gateway-reads-facts",
+      "columns": [
+        "trips:trip_facts.trip_id",
+        "trips:trip_facts.distance_km",
+        "trips:trip_facts.duration_min",
+        "trips:trip_facts.road_type",
+        "trips:trip_facts.business"
+      ]
+    },
+    {
+      "relationship": "gateway-assumes-role",
+      "columns": []
+    }
+  ],
+  "derivations": [],
+  "logs": [
+    {
+      "field": "account_id",
+      "column": "accounts.account_id"
+    },
+    {
+      "field": "event",
+      "column": null
+    }
+  ]
+}

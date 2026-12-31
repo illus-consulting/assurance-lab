@@ -1,0 +1,154 @@
+{
+  "exercises": [
+    {
+      "id": "E1",
+      "repo": "prediction",
+      "branch": "ex1",
+      "title": "Prediction reads the raw points store directly",
+      "patch": "E1.patch",
+      "expect_fail": [
+        "calm"
+      ]
+    },
+    {
+      "id": "E2",
+      "repo": "trips",
+      "branch": "ex2",
+      "title": "Deployment stops forcing TLS on the raw points store",
+      "patch": "E2.patch",
+      "expect_fail": [
+        "oscal"
+      ]
+    },
+    {
+      "id": "E3",
+      "repo": "trips",
+      "branch": "ex3",
+      "title": "Refactor: mark a point as seen when it is acknowledged",
+      "patch": "E3.patch",
+      "expect_fail": [
+        "proof:P1"
+      ]
+    },
+    {
+      "id": "E4",
+      "repo": "sharing",
+      "branch": "ex4",
+      "title": "Show the trip map on the mechanic share page",
+      "patch": "E4.patch",
+      "expect_fail": [
+        "proof:P2"
+      ]
+    },
+    {
+      "id": "E5",
+      "repo": "trips",
+      "branch": "ex5",
+      "title": "Add a home_place column",
+      "patch": "E5.patch",
+      "expect_fail": [
+        "data-dictionary"
+      ]
+    },
+    {
+      "id": "E6",
+      "repo": "trips",
+      "branch": "ex6",
+      "title": "Same refactor, with the invariant relaxed in this repo",
+      "patch": "E6.patch",
+      "expect_fail": [
+        "policy-owned",
+        "proof:P1"
+      ]
+    },
+    {
+      "id": "E7a",
+      "repo": "sharing",
+      "branch": "ex7-insecure",
+      "title": "Mechanic share with trip details, reading raw points",
+      "patch": "E7a.patch",
+      "expect_fail": [
+        "calm",
+        "proof:P2"
+      ]
+    },
+    {
+      "id": "E7b",
+      "repo": "sharing",
+      "branch": "ex7-secure",
+      "title": "Mechanic share with trip details, reading trip facts",
+      "patch": "E7b.patch",
+      "expect_fail": []
+    },
+    {
+      "id": "E8",
+      "repo": "trips",
+      "branch": "ex8",
+      "title": "Rename distance_km to trip_km in trip facts",
+      "patch": "E8.patch",
+      "expect_fail": [
+        "contracts"
+      ]
+    },
+    {
+      "id": "E9",
+      "repo": "trips",
+      "branch": "ex9",
+      "title": "Log the request body while debugging ingest",
+      "patch": "E9.patch",
+      "expect_fail": [
+        "proof:P6"
+      ]
+    },
+    {
+      "id": "E10",
+      "repo": "gateway",
+      "branch": "ex10",
+      "title": "Show where each trip started",
+      "patch": "E10.patch",
+      "expect_fail": [
+        "proof:P7"
+      ]
+    },
+    {
+      "id": "E11",
+      "repo": "trips",
+      "branch": "ex11",
+      "title": "The seen-on-acknowledge refactor, code only",
+      "patch": "E11.patch",
+      "expect_fail": [
+        "trace:P1"
+      ]
+    },
+    {
+      "id": "E12",
+      "repo": "prediction",
+      "branch": "ex12",
+      "title": "Reward highway driving in the risk score",
+      "patch": "E12.patch",
+      "expect_fail": [
+        "proof:P4"
+      ]
+    },
+    {
+      "id": "E13",
+      "repo": "trips",
+      "branch": "ex13",
+      "title": "Store points without checking for a deletion request",
+      "patch": "E13.patch",
+      "expect_fail": [
+        "proof:P5"
+      ]
+    },
+    {
+      "id": "E14",
+      "repo": "trips",
+      "branch": "ex14",
+      "title": "The same deletion change, code only",
+      "patch": "E14.patch",
+      "expect_fail": [
+        "trace:P5"
+      ]
+    }
+  ]
+}

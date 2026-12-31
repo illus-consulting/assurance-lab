@@ -1,0 +1,13 @@
+diff --git a/a/deploy/deployment.json b/b/deploy/deployment.json
+index 5ec2353..3dd7127 100644
+--- a/a/deploy/deployment.json
++++ b/b/deploy/deployment.json
+@@ -30,7 +30,7 @@
+     "processor-writes-raw": {
+       "tls": {
+         "min_version": "1.3",
+-        "forced": true
++        "forced": false
+       },
+       "identities": [
+         "trip-processor-role"

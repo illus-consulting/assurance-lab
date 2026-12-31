@@ -1,0 +1,19 @@
+{
+  "trips:trip-facts": [
+    "trip_id",
+    "distance_km",
+    "duration_min",
+    "road_type",
+    "business"
+  ],
+  "prediction:risk-scores": [
+    "vehicle_id",
+    "component",
+    "risk"
+  ],
+  "sharing:share-links": [
+    "link_id",
+    "vehicle_id",
+    "expires_at"
+  ]
+}

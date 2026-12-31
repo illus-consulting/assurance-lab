@@ -1,0 +1,19 @@
+diff --git a/a/processor/processor.go b/b/processor/processor.go
+index c97ef55..5f6f446 100644
+--- a/a/processor/processor.go
++++ b/b/processor/processor.go
+@@ -26,13 +26,12 @@ func (p *Processor) Handle(pt Point) bool {
+ 	if p.seen[pt.ID] {
+ 		return false
+ 	}
+-	p.seen[pt.ID] = true // marked together with the count
+ 	p.km[pt.TripID] += pt.Km
+ 	return true
+ }
+ 
+ // Ack tells the queue the point is done.
+-func (p *Processor) Ack(id string) {}
++func (p *Processor) Ack(id string) { p.seen[id] = true }
+ 
+ // TripKm returns the distance counted for a trip so far.
+ func (p *Processor) TripKm(trip string) float64 {

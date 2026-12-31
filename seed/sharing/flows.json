@@ -1,0 +1,42 @@
+{
+  "flows": [
+    {
+      "relationship": "mechanic-opens-link",
+      "columns": [
+        "share_links.token",
+        "service_records.performed_on",
+        "service_records.description",
+        "service_records.odometer_km"
+      ]
+    },
+    {
+      "relationship": "sharing-reads-history",
+      "columns": [
+        "share_links.link_id",
+        "share_links.token",
+        "share_links.vehicle_id",
+        "share_links.expires_at",
+        "service_records.record_id",
+        "service_records.vehicle_id",
+        "service_records.performed_on",
+        "service_records.description",
+        "service_records.odometer_km"
+      ]
+    },
+    {
+      "relationship": "sharing-assumes-role",
+      "columns": []
+    }
+  ],
+  "derivations": [],
+  "logs": [
+    {
+      "field": "link_id",
+      "column": "share_links.link_id"
+    },
+    {
+      "field": "event",
+      "column": null
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ingest API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/points": {
+      "post": {
+        "summary": "Upload one GPS point",
+        "security": [
+          {
+            "driverSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GpsPoint"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "401": {
+            "description": "No valid driver session"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "driverSession": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "GpsPoint": {
+        "type": "object",
+        "required": [
+          "driver_id",
+          "lat",
+          "lon",
+          "point_id",
+          "recorded_at"
+        ],
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "x-column": "gps_points.point_id"
+          },
+          "driver_id": {
+            "type": "string",
+            "x-column": "gps_points.driver_id"
+          },
+          "lat": {
+            "type": "number",
+            "x-column": "gps_points.lat"
+          },
+          "lon": {
+            "type": "number",
+            "x-column": "gps_points.lon"
+          },
+          "recorded_at": {
+            "type": "string",
+            "x-column": "gps_points.recorded_at"
+          }
+        }
+      }
+    }
+  }
+}

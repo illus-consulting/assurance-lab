@@ -1,0 +1,15 @@
+{
+  "gps_points.point_id": "low",
+  "gps_points.driver_id": "moderate",
+  "gps_points.lat": "highest",
+  "gps_points.lon": "highest",
+  "gps_points.recorded_at": "moderate",
+  "trip_facts.trip_id": "low",
+  "trip_facts.driver_id": "moderate",
+  "trip_facts.distance_km": "low",
+  "trip_facts.duration_min": "low",
+  "trip_facts.road_type": "low",
+  "trip_facts.climate_zone": "low",
+  "trip_facts.start_cell": "moderate",
+  "trip_facts.business": "low"
+}

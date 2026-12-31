@@ -1,0 +1,71 @@
+{
+  "flows": [
+    {
+      "relationship": "prediction-reads-facts",
+      "columns": [
+        "trips:trip_facts.trip_id",
+        "trips:trip_facts.distance_km",
+        "trips:trip_facts.road_type",
+        "trips:trip_facts.climate_zone"
+      ]
+    },
+    {
+      "relationship": "prediction-reads-vehicles",
+      "columns": [
+        "vehicles.vehicle_id",
+        "vehicles.vin",
+        "vehicles.make",
+        "vehicles.model",
+        "vehicles.model_year",
+        "vehicles.odometer_km",
+        "risk_scores.vehicle_id",
+        "risk_scores.component",
+        "risk_scores.risk"
+      ]
+    },
+    {
+      "relationship": "fetcher-pulls-recalls",
+      "columns": [
+        "recalls.recall_id",
+        "recalls.make",
+        "recalls.model",
+        "recalls.model_year",
+        "recalls.component"
+      ]
+    },
+    {
+      "relationship": "fetcher-writes-recalls",
+      "columns": [
+        "recalls.recall_id",
+        "recalls.make",
+        "recalls.model",
+        "recalls.model_year",
+        "recalls.component"
+      ]
+    },
+    {
+      "relationship": "prediction-assumes-role",
+      "columns": []
+    }
+  ],
+  "derivations": [
+    {
+      "column": "risk_scores.risk",
+      "from": [
+        "vehicles.odometer_km",
+        "trips:trip_facts.distance_km"
+      ],
+      "via": "score"
+    }
+  ],
+  "logs": [
+    {
+      "field": "vehicle_id",
+      "column": "vehicles.vehicle_id"
+    },
+    {
+      "field": "event",
+      "column": null
+    }
+  ]
+}

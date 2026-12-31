@@ -1,0 +1,14 @@
+{
+  "Account.id": "accounts.account_id",
+  "Account.email": "accounts.email",
+  "Account.displayName": "accounts.display_name",
+  "Trip.id": "trips:trip_facts.trip_id",
+  "Trip.distanceKm": "trips:trip_facts.distance_km",
+  "Trip.durationMin": "trips:trip_facts.duration_min",
+  "Trip.roadType": "trips:trip_facts.road_type",
+  "Trip.business": "trips:trip_facts.business",
+  "RiskScore.component": "prediction:risk_scores.component",
+  "RiskScore.risk": "prediction:risk_scores.risk",
+  "ShareLink.id": "sharing:share_links.link_id",
+  "ShareLink.expiresAt": "sharing:share_links.expires_at"
+}

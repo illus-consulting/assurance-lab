@@ -1,0 +1,52 @@
+{
+  "connections": {
+    "driver-sends-points": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "driver-session"
+      ]
+    },
+    "ingest-enqueues-points": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "ingest-api-role"
+      ]
+    },
+    "queue-triggers-processor": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "trip-processor-role"
+      ]
+    },
+    "processor-writes-raw": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "trip-processor-role"
+      ]
+    },
+    "processor-writes-facts": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    },
+    "processor-assumes-role": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+diff --git a/a/deletion/deletion.go b/b/deletion/deletion.go
+index 8ff752f..9d1a888 100644
+--- a/a/deletion/deletion.go
++++ b/b/deletion/deletion.go
+@@ -15,9 +15,6 @@ func New() *Store {
+ 
+ // Put stores a raw point.
+ func (s *Store) Put(id string) {
+-	if s.requested {
+-		return // a point still in flight when deletion was requested is dropped
+-	}
+ 	s.raw[id] = true
+ }
+ 
+diff --git a/a/tla/Deletion.tla b/b/tla/Deletion.tla
+index c3585e9..7dec6b0 100644
+--- a/a/tla/Deletion.tla
++++ b/b/tla/Deletion.tla
+@@ -13,10 +13,10 @@ Take(p) == /\ p \in queue /\ ~requested
+            /\ inflight' = inflight \cup {p}
+            /\ UNCHANGED <<raw, requested, swept>>
+ 
+-\* Put: a point still in flight when deletion was requested is dropped.
++\* Put: store the point.
+ Store(p) == /\ p \in inflight
+             /\ inflight' = inflight \ {p}
+-            /\ raw' = IF requested THEN raw ELSE raw \cup {p}
++            /\ raw' = raw \cup {p}
+             /\ UNCHANGED <<queue, requested, swept>>
+ 
+ Request == /\ ~requested
