@@ -25,6 +25,7 @@ Then open `WALKTHROUGH.md`.
 | `seed/` | The five repos as plain files: `policy`, `trips`, `prediction`, `sharing`, `gateway` |
 | `exercises/` | One patch per exercise, applied as a branch by `make setup` |
 | `gate/lab.py` | Setup, the gate, the push hook and the self-test |
+| `gate/forge.py`, `FORGE.md` | The optional Forgejo chapter |
 | `gate/RESULT-CONTRACT.md` | The format of gate results |
 | `images/` | One Dockerfile per tool |
 | `lab.calm.json` | The lab's own layout as a CALM file |
@@ -46,7 +47,7 @@ If any check fails, git refuses the push.
 - Two trace checks that run the real trip processor and deletion code and confirm each step is one their TLA+ models allow.
 - A contracts check across repos: a published field cannot disappear while another repo consumes it.
 - The services are small Go packages with tests, not a running app. There is no web UI, API server or queue yet.
-- The Forgejo chapter comes later.
+- An optional Forgejo chapter (`FORGE.md`): the gate as a required status on pull requests, with a second reviewer for policy changes.
 
 ## Running without Docker
 

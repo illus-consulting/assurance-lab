@@ -448,8 +448,8 @@ Then answer three questions:
 - **TLC checks a finite model.** P1 and P5 hold for two points. That is strong evidence, not a proof for every size.
 - **A proof is about its statement.** P4 shows the risk score is well-behaved. It says nothing about whether the prediction is accurate.
 - **Flows are declared.** The gate trusts `flows.json`. The nightly run limits the damage of a missing flow, but does not find it.
-- **Local hooks can be edited.** The remotes are on your disk. A hosted git server would hold the hook and the policy repo out of reach.
-- **Approval is a stand-in.** The `Approved-by` line is typed text. A real setup uses required reviewers.
+- **Local hooks can be edited.** The remotes are on your disk. The Forgejo chapter (`FORGE.md`) shows a git server that holds the rules out of reach.
+- **Approval is a stand-in.** The `Approved-by` line is typed text. The Forgejo chapter uses a required reviewer.
 
 ## Answers
 
