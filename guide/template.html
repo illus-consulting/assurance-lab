@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assurance lab guide</title>
+<style>
+:root {
+  --ink:#17212b; --soft:#5a6673; --line:#d6dbe1; --paper:#f5f3ee; --card:#ffffff; --code:#101820;
+  --low:#7c8794; --moderate:#1f7a8c; --high:#b56d00; --highest:#b3261e;
+  --pass:#0b6e4f; --fail:#a4262c; --mark:#fff1bf; --focus:#3b82c4;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { height:100%; }
+body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--paper); }
+button, select { font:inherit; color:inherit; }
+button:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+.shell { display:grid; grid-template-columns:236px minmax(360px, 1fr) minmax(460px, 1.45fr); height:100vh; }
+nav { border-right:1px solid var(--line); background:var(--card); overflow:auto; padding:16px 0; }
+nav h1 { font-size:16px; margin:0 18px 2px; }
+nav .sub { margin:0 18px 14px; color:var(--soft); font-size:13px; }
+nav .group { margin:14px 18px 4px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); }
+nav button { display:flex; gap:8px; align-items:baseline; width:100%; text-align:left; border:0; background:none; padding:6px 18px; cursor:pointer; font-size:14px; }
+nav button:hover { background:var(--paper); }
+nav button[aria-current="true"] { background:var(--ink); color:#fff; }
+nav .tick { width:14px; flex:none; font-size:12px; color:var(--pass); }
+nav button[aria-current="true"] .tick { color:#fff; }
+nav .bar { height:4px; background:var(--line); margin:0 18px 6px; border-radius:2px; }
+nav .bar i { display:block; height:100%; background:var(--pass); border-radius:2px; }
+main { overflow:auto; padding:28px 32px 60px; }
+main h2 { font-size:24px; line-height:1.25; margin:0 0 4px; }
+main .kicker { color:var(--soft); font-size:13px; margin:0 0 18px; }
+main h3 { font-size:16px; margin:24px 0 6px; }
+main p { margin:0 0 12px; max-width:70ch; }
+main ol, main ul { margin:0 0 12px; padding-left:22px; max-width:70ch; }
+main li { margin-bottom:5px; }
+code { font:13px/1.4 ui-monospace, Menlo, Consolas, monospace; background:#e9e6df; padding:1px 5px; border-radius:4px; }
+pre { position:relative; margin:0 0 14px; padding:12px 14px; background:var(--code); color:#e6edf3; border-radius:6px; overflow:auto; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+pre code { background:none; padding:0; font:inherit; color:inherit; }
+pre .copy { position:absolute; top:6px; right:6px; border:1px solid #47525e; background:#1c2732; color:#e6edf3; border-radius:4px; padding:2px 8px; font-size:12px; cursor:pointer; }
+table { border-collapse:collapse; margin:0 0 14px; font-size:13.5px; width:100%; }
+th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--soft); font-weight:600; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin:0 0 16px; }
+.card h3 { margin-top:0; }
+.btn { border:1px solid var(--ink); background:var(--card); border-radius:6px; padding:7px 14px; cursor:pointer; margin:0 8px 8px 0; }
+.btn.primary { background:var(--ink); color:#fff; }
+.btn.quiet { border-color:var(--line); color:var(--soft); }
+.opts { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.opts label { border:1px solid var(--line); border-radius:999px; padding:4px 12px; cursor:pointer; background:var(--card); font-size:14px; user-select:none; }
+.opts input { position:absolute; opacity:0; pointer-events:none; }
+.opts label:has(input:checked) { background:var(--ink); color:#fff; border-color:var(--ink); }
+.opts label:has(input:focus-visible) { outline:3px solid var(--focus); outline-offset:2px; }
+.opts label.right { background:var(--pass); border-color:var(--pass); color:#fff; }
+.opts label.wrong { background:var(--card); border-color:var(--fail); color:var(--fail); text-decoration:line-through; }
+.opts label.missed { border:2px dashed var(--pass); color:var(--pass); }
+.verdict { font-weight:600; margin:0 0 12px; }
+.chip { display:inline-block; border-radius:999px; padding:0 8px; font-size:12px; line-height:20px; color:#fff; white-space:nowrap; }
+.chip.public, .chip.low { background:var(--low); } .chip.moderate { background:var(--moderate); } .chip.high { background:var(--high); } .chip.highest { background:var(--highest); }
+.chip.ctl { background:none; color:var(--ink); border:1px solid var(--ink); }
+.chip.ctl.missing { border-color:var(--fail); color:var(--fail); border-style:dashed; }
+.PASS { color:var(--pass); font-weight:600; } .FAIL, .ERROR { color:var(--fail); font-weight:600; } .SKIP, .TODO { color:var(--soft); }
+.nextrow { display:flex; justify-content:space-between; align-items:center; margin-top:28px; border-top:1px solid var(--line); padding-top:16px; }
+aside { border-left:1px solid var(--line); background:var(--card); overflow:auto; padding:18px 20px 40px; }
+aside h2 { font-size:14px; margin:0 0 2px; }
+aside .cap { color:var(--soft); font-size:13px; margin:0 0 8px; min-height:20px; }
+.toggle { display:inline-flex; border:1px solid var(--ink); border-radius:6px; overflow:hidden; margin:0 0 8px; }
+.toggle button { border:0; background:var(--card); padding:4px 12px; cursor:pointer; font-size:13px; }
+.toggle button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+svg { width:100%; height:auto; display:block; }
+svg text { font:13.5px system-ui, sans-serif; fill:var(--ink); pointer-events:none; }
+svg .t { font-size:11px; fill:var(--soft); }
+svg .node rect { fill:var(--card); stroke:var(--ink); stroke-width:1.2; }
+svg .node.identity rect { stroke-dasharray:4 3; }
+svg .node.store rect { fill:#eef1f4; }
+svg .node.dim { opacity:.28; }
+svg .node.added rect { stroke:var(--highest); stroke-width:2; }
+svg .edge { cursor:pointer; }
+svg .edge .hit { stroke:transparent; stroke-width:16; }
+svg .edge.dim .vis { opacity:.18; }
+svg .edge.sel .vis { stroke-width:6; }
+svg .edge.added .vis { stroke-dasharray:7 5; }
+.legend { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:12.5px; color:var(--soft); margin:6px 0 14px; }
+.legend i { display:inline-block; width:22px; vertical-align:middle; margin-right:5px; border-top-style:solid; }
+#detail { border-top:1px solid var(--line); padding-top:12px; font-size:14px; }
+#detail h3 { font-size:14px; margin:0 0 4px; }
+#detail p { margin:0 0 8px; }
+#live { font-size:13px; color:var(--soft); margin:0 18px 10px; }
+#live b { color:var(--ink); }
+.note { background:var(--mark); border-radius:6px; padding:8px 12px; margin:0 0 14px; max-width:70ch; }
+select { border:1px solid var(--ink); border-radius:6px; padding:5px 8px; background:var(--card); max-width:100%; }
+@media (max-width:1100px) {
+  .shell { grid-template-columns:1fr; height:auto; }
+  nav, main, aside { overflow:visible; border:0; border-bottom:1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav aria-label="Steps">
+    <h1>Assurance lab</h1>
+    <p class="sub">Required documentation as a merge gate</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="live"></div>
+    <div id="steps"></div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+  <aside aria-label="Architecture">
+    <h2>Architecture, drawn from the CALM files</h2>
+    <p class="cap" id="cap"></p>
+    <div class="toggle" id="toggle" hidden>
+      <button type="button" data-v="main">main</button><button type="button" data-v="change">this change</button>
+    </div>
+    <svg id="svg" viewBox="0 0 960 630" role="group" aria-label="Architecture diagram"></svg>
+    <div class="legend" id="legend"></div>
+    <div id="detail"></div>
+  </aside>
+</div>
+<script>
+const DATA = /*DATA*/null, LIVE = /*LIVE*/false;
+const ORDER = DATA.policy.order, RANK = Object.fromEntries(ORDER.map((c, i) => [c, i]));
+const COLOR = { public:"#7c8794", low:"#7c8794", moderate:"#1f7a8c", high:"#b56d00", highest:"#b3261e" };
+const WIDTH = { public:1.4, low:1.4, moderate:2.2, high:3, highest:4 };
+const POS = {
+  "driver-app":[80,70], "ingest-api":[250,70], "ingest-queue":[420,70], "trip-processor":[590,70], "raw-points-store":[790,70],
+  "trip-processor-role":[590,150], "trip-facts-store":[790,200], "driver":[80,310], "web-gateway":[250,310], "gateway-role":[105,235],
+  "accounts-store":[80,430], "prediction-service":[510,310], "prediction-role":[400,400], "vehicles-store":[690,420],
+  "recall-fetcher":[870,420], "recall-source":[870,540], "mechanic":[80,540], "sharing-function":[340,540], "sharing-role":[200,470],
+  "service-history-store":[530,580]
+};
+const TYPE = { actor:"person", service:"service", "function":"function, runs per event", queue:"queue", database:"store",
+  "workload-identity":"identity", "scheduled-job":"scheduled job", system:"outside system" };
+const REPOS = Object.keys(DATA.repos);
+const exById = Object.fromEntries(DATA.exercises.map(e => [e.id, e]));
+const $ = id => document.getElementById(id);
+const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (k === "class") n.className = attrs[k]; else if (k.startsWith("on")) n[k] = attrs[k]; else n.setAttribute(k, attrs[k]); } n.append(...kids); return n; };
+const svgEl = (tag, attrs) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); return n; };
+
+// ---- saved progress (per browser; the guide works without it) ----
+let saved = { done:{}, step:0 };
+try { saved = Object.assign(saved, JSON.parse(localStorage.getItem("assurance-lab-guide") || "{}")); } catch (e) {}
+const persist = () => { try { localStorage.setItem("assurance-lab-guide", JSON.stringify(saved)); } catch (e) {} };
+
+// ---- steps ----
+const steps = DATA.steps.map((s, i) => {
+  if (s.kind !== "exercise") return Object.assign({ key:"s" + i }, s);
+  const entries = DATA.exercises.filter(e => e.id === s.ex || e.id.replace(/[a-z]$/, "") === s.ex);
+  return Object.assign({ key:s.ex, entries, entry:entries[0] }, s);
+});
+let current = Math.min(saved.step || 0, steps.length - 1), view = "change", selEdge = null, selColumn = null, state = null;
+const revealed = {};
+
+// ---- markdown, the small subset the walkthrough uses ----
+const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+function md(text) {
+  const out = [], lines = text.split("\n");
+  for (let i = 0; i < lines.length;) {
+    const l = lines[i];
+    if (l.startsWith("```")) { const buf = []; i++; while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]); i++; out.push("<pre><code>" + esc(buf.join("\n")) + "</code></pre>"); }
+    else if (l.startsWith("|")) { const rows = []; while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      const cells = r => r.replace(/^\||\|\s*$/g, "").split("|").map(c => c.trim());
+      out.push("<table><tr>" + cells(rows[0]).map(c => "<th>" + inline(c) + "</th>").join("") + "</tr>" +
+        rows.slice(2).map(r => "<tr>" + cells(r).map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</table>"); }
+    else if (/^\d+\. /.test(l)) { const items = []; while (i < lines.length && /^\d+\. /.test(lines[i])) items.push(lines[i++].replace(/^\d+\. /, "")); out.push("<ol>" + items.map(x => "<li>" + inline(x) + "</li>").join("") + "</ol>"); }
+    else if (l.startsWith("- ")) { const items = []; while (i < lines.length && lines[i].startsWith("- ")) items.push(lines[i++].slice(2)); out.push("<ul>" + items.map(x => "<li>" + inline(x) + "</li>").join("") + "</ul>"); }
+    else if (l.startsWith("### ")) { out.push("<h3>" + inline(l.slice(4)) + "</h3>"); i++; }
+    else if (!l.trim()) i++;
+    else { const buf = []; while (i < lines.length && lines[i].trim() && !/^(```|\||- |\d+\. |### )/.test(lines[i])) buf.push(lines[i++]); out.push("<p>" + inline(buf.join(" ")) + "</p>"); }
+  }
+  return out.join("");
+}
+function block(text) {
+  const d = el("div"); d.innerHTML = md(text);
+  for (const pre of d.querySelectorAll("pre")) {
+    if (!/^(make|cd|git) /m.test(pre.textContent)) continue;
+    const b = el("button", { class:"copy", type:"button" }, "Copy");
+    b.onclick = async () => { try { await navigator.clipboard.writeText(pre.querySelector("code").textContent); b.textContent = "Copied"; } catch (e) { b.textContent = "Select and copy"; } setTimeout(() => b.textContent = "Copy", 1500); };
+    pre.append(b);
+  }
+  return d;
+}
+
+// ---- the model behind the drawing ----
+function world() {
+  const s = steps[current], variant = s.entry && view === "change" ? DATA.variants[s.entry.id] : null;
+  const nodes = {}, rels = [], classes = {};
+  for (const r of REPOS) {
+    const v = variant && s.entry.repo === r ? variant : DATA.repos[r], base = DATA.repos[r];
+    classes[r] = v.classes;
+    for (const n of v.nodes) if (!nodes[n.id]) nodes[n.id] = Object.assign({ repo:r, added:!Object.values(DATA.repos).some(b => b.nodes.some(x => x.id === n.id)) }, n);
+    for (const x of v.rels) rels.push(Object.assign({ repo:r, added:!base.rels.some(b => b.id === x.id) }, x));
+  }
+  return { nodes, rels, classes, variant:!!variant };
+}
+function classOf(w, repo, col) {
+  const [a, b] = col.includes(":") ? col.split(":") : [repo, col];
+  return (w.classes[a] || {})[b] || (DATA.repos[a] || { classes:{} }).classes[b] || "public";
+}
+const topClass = list => list.reduce((m, c) => RANK[c] > RANK[m] ? c : m, ORDER[0]);
+const relClass = (w, r) => topClass(r.columns.map(c => classOf(w, r.repo, c)));
+const required = cls => ORDER.filter(c => RANK[c] <= RANK[cls]).flatMap(c => DATA.policy.required[c] || []);
+const touched = (w, repo) => topClass(w.rels.filter(r => r.repo === repo).map(r => relClass(w, r)));
+const owed = (w, repo) => DATA.policy.proofs.filter(p => (p.service === repo || p.service === "*") && RANK[touched(w, repo)] >= RANK[p.min_class]);
+
+// ---- drawing ----
+function box(n) { return n.type === "workload-identity" ? [138, 30] : [152, 50]; }
+function clip(from, to, size) {
+  const dx = to[0] - from[0], dy = to[1] - from[1], hw = size[0] / 2 + 3, hh = size[1] / 2 + 3;
+  const t = Math.min(dx ? hw / Math.abs(dx) : 9, dy ? hh / Math.abs(dy) : 9);
+  return [from[0] + dx * t, from[1] + dy * t];
+}
+function draw() {
+  const w = world(), s = steps[current], svg = $("svg");
+  svg.replaceChildren();
+  const defs = svgEl("defs");
+  for (const c of ORDER) { const m = svgEl("marker", { id:"a-" + c, viewBox:"0 0 10 10", refX:9, refY:5, markerWidth:7, markerHeight:7, orient:"auto-start-reverse", markerUnits:"userSpaceOnUse" });
+    m.append(svgEl("path", { d:"M0 0 L10 5 L0 10 z", fill:COLOR[c] })); defs.append(m); }
+  svg.append(defs);
+  let spare = 0;
+  const at = id => POS[id] || (POS[id] = [90 + 160 * (spare++ % 5), 615]);
+  const focusRepo = s.entry ? s.entry.repo : null;
+  const carries = r => selColumn && r.columns.some(c => (c.includes(":") ? c : r.repo + ":" + c) === selColumn);
+  for (const r of w.rels) {
+    const a = w.nodes[r.src], b = w.nodes[r.dst]; if (!a || !b) continue;
+    const cls = relClass(w, r), p1 = clip(at(a.id), at(b.id), box(a)), p2 = clip(at(b.id), at(a.id), box(b));
+    const g = svgEl("g", { class:"edge" + (r.added ? " added" : "") + (selEdge === r.id ? " sel" : "") + ((selColumn && !carries(r)) || (focusRepo && !selColumn && r.repo !== focusRepo) ? " dim" : ""),
+      tabindex:0, role:"button", "aria-label":r.desc + ". Carries " + cls + " data." });
+    const line = { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1] };
+    g.append(svgEl("line", Object.assign({ class:"vis", stroke:COLOR[cls], "stroke-width":WIDTH[cls], "marker-end":"url(#a-" + cls + ")" }, line)), svgEl("line", Object.assign({ class:"hit" }, line)));
+    const t = svgEl("title"); t.textContent = r.desc; g.append(t);
+    const pick = () => { selEdge = r.id; draw(); };
+    g.onclick = pick; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+    svg.append(g);
+  }
+  for (const n of Object.values(w.nodes)) {
+    const [x, y] = at(n.id), [bw, bh] = box(n), id = n.type === "workload-identity";
+    const g = svgEl("g", { class:"node" + (id ? " identity" : "") + (n.type === "database" ? " store" : "") + (n.added ? " added" : "") + (focusRepo && n.repo !== focusRepo && !w.rels.some(r => r.repo === focusRepo && (r.src === n.id || r.dst === n.id)) ? " dim" : "") });
+    g.append(svgEl("rect", { x:x - bw / 2, y:y - bh / 2, width:bw, height:bh, rx:n.type === "actor" || id ? bh / 2 : n.type === "database" ? 2 : 7 }));
+    const name = svgEl("text", { x, y:id ? y + 5 : y - 3, "text-anchor":"middle" }); name.textContent = n.name; g.append(name);
+    if (!id) { const t = svgEl("text", { x, y:y + 15, "text-anchor":"middle", class:"t" }); t.textContent = TYPE[n.type] || n.type; g.append(t); }
+    const tip = svgEl("title"); tip.textContent = n.desc + " (" + n.repo + " repo)"; g.append(tip);
+    svg.append(g);
+  }
+  $("toggle").hidden = !(s.entry && DATA.variants[s.entry.id]);
+  for (const b of $("toggle").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === view));
+  $("cap").textContent = selColumn ? "Highlighted: every connection that carries " + selColumn.replace(":", " · ") + "."
+    : s.entry ? (w.variant ? "The " + s.entry.repo + " repo as this change leaves it. Dashed lines are new." : "The " + s.entry.repo + " repo on main. Other repos are faded.")
+    : "All four service repos on main. Select a connection to see what it carries.";
+  detail(w);
+}
+function chip(cls, text) { return el("span", { class:"chip " + cls }, text || cls); }
+function detail(w) {
+  const d = $("detail"); d.replaceChildren();
+  const r = w.rels.find(x => x.id === selEdge);
+  if (!r) { d.append(el("p", { style:"color:var(--soft)" }, "Select a connection to see the columns it carries, their classes, and the controls that follow from them.")); return; }
+  const cls = relClass(w, r), need = [...new Set(required(cls))], missing = need.filter(c => !r.controls.includes(c));
+  d.append(el("h3", {}, w.nodes[r.src].name + " → " + w.nodes[r.dst].name), el("p", {}, r.desc + ". Declared in the " + r.repo + " repo as ", el("code", {}, r.id), "."));
+  const p = el("p", {}, "Highest class carried: ", chip(cls), " so the policy requires ");
+  need.forEach(c => p.append(el("span", { class:"chip ctl" + (missing.includes(c) ? " missing" : "") }, c.toUpperCase() + (missing.includes(c) ? " (not declared)" : "")), " "));
+  d.append(p);
+  if (missing.length) d.append(el("p", { class:"FAIL" }, "The CALM check rejects this connection."));
+  if (!r.columns.length) { d.append(el("p", {}, "It carries no data columns.")); return; }
+  const t = el("table", {}, el("tr", {}, el("th", {}, "Column"), el("th", {}, "Class")));
+  for (const c of r.columns) t.append(el("tr", {}, el("td", {}, el("code", {}, c)), el("td", {}, chip(classOf(w, r.repo, c)))));
+  d.append(t);
+}
+$("legend").append(...ORDER.filter(c => c !== "public").map(c => { const s = el("span", {}, el("i", { style:"border-top-width:" + WIDTH[c] + "px;border-top-color:" + COLOR[c] }), c === "low" ? "public or low" : c); return s; }),
+  el("span", {}, el("i", { style:"border-top:2px dashed var(--ink)" }), "added by the change"));
+for (const b of $("toggle").querySelectorAll("button")) b.onclick = () => { view = b.dataset.v; draw(); };
+
+// ---- step content ----
+function gateTable(repo) {
+  const r = state && state.repos[repo];
+  if (!r || !r.results.length) return null;
+  const bad = r.results.filter(x => x.status === "fail" || x.status === "error");
+  const card = el("div", { class:"card" }, el("h3", {}, "Your last gate run for " + repo + ": ", el("span", { class:bad.length ? "FAIL" : "PASS" }, bad.length ? "REJECTED" : "ACCEPTED")),
+    el("p", { style:"color:var(--soft)" }, new Date(r.when * 1000).toLocaleTimeString() + (r.branch ? " · your clone is on " + r.branch : "")));
+  const t = el("table");
+  const word = { pass:"PASS", fail:"FAIL", error:"ERROR", "not-selected":"SKIP", planned:"TODO" };
+  for (const x of r.results) t.append(el("tr", {}, el("td", { class:word[x.status] || "" }, word[x.status] || x.status), el("td", {}, el("code", {}, x.check)), el("td", {}, x.summary)));
+  card.append(t);
+  return card;
+}
+function columnPicker() {
+  const w = world(), card = el("div", { class:"card" }), sel = el("select", { "aria-label":"Column" });
+  for (const r of REPOS) { const g = el("optgroup", { label:r }); for (const c of Object.keys(DATA.repos[r].classes)) g.append(el("option", { value:r + ":" + c }, c + "  (" + DATA.repos[r].classes[c] + ")")); sel.append(g); }
+  if (!selColumn) selColumn = "trips:gps_points.lat";
+  sel.value = selColumn;
+  const out = el("div");
+  const show = () => {
+    const [repo, col] = selColumn.split(":"), cls = DATA.repos[repo].classes[col], w2 = world();
+    const hops = w2.rels.filter(r => r.columns.some(c => (c.includes(":") ? c : r.repo + ":" + c) === selColumn));
+    out.replaceChildren(el("p", {}, el("code", {}, col), " is classed ", chip(cls), ". ", hops.length ? hops.length + (hops.length === 1 ? " connection carries it" : " connections carry it") + ", across " + [...new Set(hops.map(h => h.repo))].join(" and ") + "." : "No connection carries it."));
+    if (hops.length) {
+      const t = el("table", {}, el("tr", {}, el("th", {}, "Connection"), el("th", {}, "Repo"), el("th", {}, "Controls the class requires")));
+      for (const h of hops) t.append(el("tr", {}, el("td", {}, h.desc), el("td", {}, h.repo), el("td", {}, ...[...new Set(required(cls))].flatMap(c => [el("span", { class:"chip ctl" }, c.toUpperCase()), " "]))));
+      out.append(t);
+    }
+    const proofs = owed(w2, repo);
+    out.append(el("p", {}, "The " + repo + " repo touches ", chip(touched(w2, repo)), " data, so it owes " + (proofs.length ? "these proofs:" : "no proofs.")));
+    if (proofs.length) out.append(el("ul", {}, ...proofs.map(p => el("li", {}, el("strong", {}, p.id), " (" + (p.tool === "tla" ? "TLA+" : "Lean") + ") " + p.title))));
+  };
+  sel.onchange = () => { selColumn = sel.value; selEdge = null; show(); draw(); };
+  card.append(el("h3", {}, "Try it: pick any column"), el("p", {}, "The drawing highlights where it travels. The list shows what its class sets in motion."), sel, out);
+  show();
+  return card;
+}
+function predict(s) {
+  const e = s.entry, card = el("div", { class:"card" });
+  card.append(el("h3", {}, "Before you push: which checks will reject this?"), el("p", {}, "Pick every check you expect to fail" + (s.entries.length > 1 ? " for " + e.branch : "") + ". Then push and compare."));
+  const opts = el("div", { class:"opts" });
+  for (const name of DATA.labels) opts.append(el("label", {}, el("input", { type:"checkbox", value:name }), name));
+  const verdict = el("p", { class:"verdict", role:"status" });
+  const go = el("button", { class:"btn primary", type:"button" }, "Check my prediction"), skip = el("button", { class:"btn quiet", type:"button" }, "Show the explanation");
+  const finish = () => { revealed[s.key] = true; render(); };
+  go.onclick = () => {
+    const picked = [...opts.querySelectorAll("input:checked")].map(i => i.value);
+    for (const l of opts.querySelectorAll("label")) { const v = l.querySelector("input").value, hit = e.fails.includes(v);
+      l.className = picked.includes(v) ? (hit ? "right" : "wrong") : (hit ? "missed" : ""); const box = l.querySelector("input"); box.checked = false; box.disabled = true; }
+    const ok = picked.length === e.fails.length && picked.every(p => e.fails.includes(p));
+    verdict.textContent = ok ? "Right: " + e.fails.join(" and ") + "." : "The gate rejects it at " + e.fails.join(" and ") + ". Read on to see why.";
+    verdict.className = "verdict " + (ok ? "PASS" : "FAIL");
+    go.remove(); skip.remove();
+    card.append(el("button", { class:"btn primary", type:"button", onclick:finish }, "Show the explanation"));
+  };
+  skip.onclick = finish;
+  card.append(opts, verdict, go, skip);
+  return card;
+}
+function render() {
+  const s = steps[current], m = $("main");
+  m.replaceChildren();
+  if (s.kind === "exercise") {
+    m.append(el("h2", {}, s.ex + ". " + s.title), el("p", { class:"kicker" }, "Exercise · " + s.entry.repo + " repo · branch " + s.entries.map(e => e.branch).join(" and ")));
+    m.append(block(s.intro), block(s.commands));
+    if (LIVE) { const t = gateTable(s.entry.repo); if (t) m.append(t); }
+    if (revealed[s.key] || saved.done[s.key]) m.append(block(s.rest)); else m.append(predict(s));
+  } else {
+    m.append(el("h2", {}, s.title));
+    if (/^Follow one column/.test(s.title)) { m.append(block(s.md), columnPicker()); }
+    else { m.append(block(s.md)); if (LIVE && /^Run the gate/.test(s.title)) { const t = gateTable("trips"); if (t) m.append(t); } }
+  }
+  const done = el("button", { class:"btn" + (saved.done[s.key] ? "" : " primary"), type:"button" }, saved.done[s.key] ? "Done ✓" : "Mark as done");
+  done.onclick = () => { saved.done[s.key] = !saved.done[s.key]; persist(); nav(); render(); };
+  const next = el("button", { class:"btn", type:"button" }, "Next →"); next.disabled = current === steps.length - 1; next.onclick = () => go(current + 1);
+  const prev = el("button", { class:"btn quiet", type:"button" }, "← Back"); prev.disabled = current === 0; prev.onclick = () => go(current - 1);
+  m.append(el("div", { class:"nextrow" }, prev, el("span", {}, done, next)));
+}
+function nav() {
+  const box = $("steps"); box.replaceChildren();
+  let group = "";
+  steps.forEach((s, i) => {
+    const g = s.kind === "exercise" ? "Exercises" : i < steps.findIndex(x => x.kind === "exercise") ? "Start" : "After the exercises";
+    if (g !== group) { group = g; box.append(el("div", { class:"group" }, g)); }
+    const b = el("button", { type:"button", "aria-current":String(i === current) }, el("span", { class:"tick" }, saved.done[s.key] ? "✓" : ""), (s.kind === "exercise" ? s.ex + " " : "") + s.title);
+    b.onclick = () => go(i);
+    box.append(b);
+  });
+  $("bar").style.width = (100 * steps.filter(s => saved.done[s.key]).length / steps.length) + "%";
+}
+function go(i) {
+  current = i; saved.step = i; persist(); selEdge = null; view = "change";
+  if (!/^Follow one column/.test(steps[i].title)) selColumn = null;
+  nav(); render(); draw(); $("main").scrollTop = 0; $("main").focus({ preventScroll:true });
+}
+
+// ---- live results when served by `make guide` ----
+async function poll() {
+  try {
+    const next = await (await fetch("/api/state")).json(), changed = JSON.stringify(next) !== JSON.stringify(state);
+    state = next;
+    const live = $("live"); live.replaceChildren();
+    live.append(next.setup ? "Repos are set up. " : "Run make setup to create the repos. ", el("b", {}, next.app ? "App running. " : ""), el("b", {}, next.forge ? "Forgejo running." : ""));
+    if (changed && !document.querySelector(".opts input:checked, .opts input:disabled")) render();
+  } catch (e) { $("live").textContent = "Live results stopped. Run make guide again."; }
+}
+nav(); render(); draw();
+if (LIVE) { poll(); setInterval(poll, 4000); } else { $("live").textContent = "Opened from disk. Run make guide to see your own gate results here."; }
+</script>
+</body>
+</html>

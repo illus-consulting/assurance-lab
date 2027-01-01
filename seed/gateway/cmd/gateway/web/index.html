@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mileage lab app</title>
+<style>
+:root { --ink:#16202a; --soft:#5b6774; --line:#d9dee4; --paper:#f6f4ef; --card:#fff; --go:#0b6e4f; --stop:#a4262c; --mark:#fff3c4; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--card); }
+header h1 { font-size:18px; margin:0; }
+main { max-width:1080px; margin:0 auto; padding:24px; display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; }
+section.wide { grid-column:1 / -1; }
+h2 { font-size:15px; margin:0 0 4px; }
+p { margin:0 0 12px; color:var(--soft); font-size:14px; }
+button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer; margin:0 8px 8px 0; }
+button.primary { background:var(--ink); color:#fff; }
+button.danger { border-color:var(--stop); color:var(--stop); }
+button:disabled { opacity:.45; cursor:default; }
+button:focus-visible, a:focus-visible { outline:3px solid #4a90d9; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--soft); font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+pre { margin:0; padding:12px; background:#101820; color:#e6edf3; border-radius:6px; font:13px/1.45 ui-monospace, Menlo, monospace; overflow:auto; max-height:260px; white-space:pre-wrap; word-break:break-word; }
+.bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; min-width:90px; }
+.bar i { display:block; height:100%; background:var(--ink); }
+.note { background:var(--mark); border-radius:6px; padding:8px 12px; font-size:14px; color:var(--ink); margin:0 0 12px; }
+#status { min-height:22px; font-size:14px; color:var(--go); }
+#status.bad { color:var(--stop); }
+a { color:inherit; }
+.empty { color:var(--soft); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mileage lab app</h1>
+  <div id="who"></div>
+</header>
+<main id="signin" hidden>
+  <section class="wide">
+    <h2>Choose a demo driver</h2>
+    <p>The lab has two drivers and no passwords. A real gateway would check who you are here.</p>
+    <button class="primary" data-driver="d-01">Sign in as Driver One</button>
+    <button data-driver="d-02">Sign in as Driver Two</button>
+  </section>
+</main>
+<main id="app" hidden>
+  <section>
+    <h2>Drive</h2>
+    <p>Each button sends 12 GPS points from this page to the ingest API. The trip processor turns them into a trip.</p>
+    <button class="primary" id="highway">Drive a highway trip</button>
+    <button id="city">Drive a city trip</button>
+    <button id="again" disabled>Send the last trip again</button>
+    <div id="status" role="status"></div>
+  </section>
+  <section>
+    <h2>Trips</h2>
+    <p>Read from trip facts. The gateway cannot read the GPS points themselves.</p>
+    <div id="trips"></div>
+  </section>
+  <section>
+    <h2>Failure risk</h2>
+    <p>Scored by the prediction service from your odometer, your trips and open recalls.</p>
+    <div id="risk"></div>
+  </section>
+  <section>
+    <h2>Share with a mechanic</h2>
+    <p>The link shows service records only. Open it in a private window to see what a mechanic sees.</p>
+    <button id="share">Create a share link</button>
+    <div id="link"></div>
+  </section>
+  <section>
+    <h2>Delete my location history</h2>
+    <p>Removes every stored GPS point and refuses new ones. Trips already counted stay.</p>
+    <button class="danger" id="forget">Delete my GPS points</button>
+  </section>
+  <section class="wide">
+    <h2>Last GraphQL request</h2>
+    <p>What this page asked the gateway, and what came back.</p>
+    <pre id="wire">Nothing sent yet.</pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let session = null, lastTrip = null;
+
+function say(text, bad) { $("status").textContent = text; $("status").className = bad ? "bad" : ""; }
+
+function cell(text, cls) { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; return td; }
+
+async function graphql(query) {
+  const res = await fetch("/graphql", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
+  const body = await res.json();
+  $("wire").textContent = query.trim() + "\n\n" + JSON.stringify(body, null, 2);
+  if (body.errors) throw new Error(body.errors[0].message);
+  return body.data;
+}
+
+function table(target, heads, rows, empty) {
+  target.replaceChildren();
+  if (!rows.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = empty; target.append(p); return; }
+  const t = document.createElement("table"), hr = document.createElement("tr");
+  for (const [h, cls] of heads) { const th = document.createElement("th"); th.textContent = h; if (cls) th.className = cls; hr.append(th); }
+  t.append(hr);
+  for (const r of rows) { const tr = document.createElement("tr"); tr.append(...r); t.append(tr); }
+  target.append(t);
+}
+
+async function refresh() {
+  const data = await graphql(`{
+  me { displayName }
+  trips { id distanceKm durationMin roadType }
+  risk(vehicleId: "${session.vehicle_id}") { component risk }
+}`);
+  $("who").replaceChildren(document.createTextNode(data.me.displayName + " · " + session.vehicle_id + " "));
+  const out = document.createElement("button"); out.textContent = "Sign out"; out.style.margin = "0 0 0 8px";
+  out.onclick = async () => { await fetch("/logout", { method: "POST" }); location.reload(); };
+  $("who").append(out);
+  table($("trips"), [["Trip"], ["Distance", "num"], ["Minutes", "num"], ["Road"]],
+    data.trips.map(t => [cell(t.id), cell(t.distanceKm.toFixed(2) + " km", "num"), cell(t.durationMin.toFixed(1), "num"), cell(t.roadType)]),
+    "No trips yet. Drive one.");
+  table($("risk"), [["Component"], ["Risk", "num"], [""]],
+    data.risk.map(r => { const bar = document.createElement("td"); bar.innerHTML = '<div class="bar"><i></i></div>'; bar.querySelector("i").style.width = (r.risk * 100) + "%";
+      return [cell(r.component), cell((r.risk * 100).toFixed(1) + "%", "num"), bar]; }),
+    "No scores yet.");
+}
+
+function route(stepDegrees) {
+  const id = Date.now().toString(36), start = Date.now(), points = [];
+  for (let i = 0; i < 12; i++) {
+    points.push({ point_id: `p-${id}-${i}`, driver_id: session.driver_id, lat: 39.5 + i * stepDegrees, lon: -98.35,
+      recorded_at: new Date(start + i * 30000).toISOString().replace(/\.\d+Z$/, "Z") });
+  }
+  return points;
+}
+
+async function send(points, label) {
+  say("Sending " + points.length + " points…");
+  for (const p of points) {
+    const res = await fetch(session.ingest_url + "/points", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.ingest_token }, body: JSON.stringify(p) });
+    if (!res.ok) { say("The ingest API refused a point: " + (await res.text()).trim(), true); return; }
+  }
+  lastTrip = points; $("again").disabled = false;
+  say(label);
+  for (let i = 0; i < 6; i++) { await new Promise(r => setTimeout(r, 1000)); await refresh(); }
+}
+
+$("highway").onclick = () => send(route(0.006), "Sent. The trip appears once the processor has run.");
+$("city").onclick = () => send(route(0.0015), "Sent. The trip appears once the processor has run.");
+$("again").onclick = () => send(lastTrip, "Sent the same 12 points again. The distance does not change: each point counts once.");
+
+$("share").onclick = async () => {
+  try {
+    const data = await graphql(`mutation {
+  createShareLink(vehicleId: "${session.vehicle_id}") { id expiresAt url }
+}`);
+    const a = document.createElement("a"); a.href = data.createShareLink.url; a.textContent = data.createShareLink.url; a.target = "_blank"; a.rel = "noopener";
+    const note = document.createElement("div"); note.className = "note"; note.append("Link " + data.createShareLink.id + ", valid until " + data.createShareLink.expiresAt.slice(0, 10) + ": ", a);
+    $("link").replaceChildren(note);
+  } catch (e) { $("link").textContent = e.message; }
+};
+
+$("forget").onclick = async () => {
+  const res = await fetch(session.ingest_url + "/drivers/" + session.driver_id + "/points", { method: "DELETE", headers: { "Authorization": "Bearer " + session.ingest_token } });
+  say(res.ok ? "Deletion requested. New points from this driver are now dropped." : "The ingest API refused the request.", !res.ok);
+};
+
+for (const b of document.querySelectorAll("[data-driver]")) {
+  b.onclick = async () => {
+    await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ account_id: b.dataset.driver }) });
+    start();
+  };
+}
+
+async function start() {
+  const res = await fetch("/session");
+  if (!res.ok) { $("signin").hidden = false; $("app").hidden = true; return; }
+  session = await res.json();
+  $("signin").hidden = true; $("app").hidden = false;
+  refresh().catch(e => say(e.message, true));
+}
+start();
+</script>
+</body>
+</html>

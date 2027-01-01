@@ -14,12 +14,15 @@ index 6f264e8..cbcc765 100644
    ]
  }
 diff --git a/a/processor/logging.go b/b/processor/logging.go
-index 3b34eca..87cdd25 100644
+index 4ca3299..2342c54 100644
 --- a/a/processor/logging.go
 +++ b/b/processor/logging.go
-@@ -1,4 +1,4 @@
+@@ -1,7 +1,7 @@
  package processor
  
  // LogFields lists what the processor writes to its log. flows.json records the same list.
 -var LogFields = []string{"point_id", "trip_id", "event"}
 +var LogFields = []string{"point_id", "trip_id", "event", "request_body"}
+ 
+ // Log writes one log line. It can only carry the fields named in LogFields.
+ func Log(event, pointID, tripID string) {

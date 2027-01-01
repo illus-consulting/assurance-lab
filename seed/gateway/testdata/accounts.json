@@ -1,0 +1,4 @@
+[
+ {"account_id": "d-01", "email": "driver1@lab.example", "display_name": "Driver One", "vehicle_id": "v-001"},
+ {"account_id": "d-02", "email": "driver2@lab.example", "display_name": "Driver Two", "vehicle_id": "v-002"}
+]

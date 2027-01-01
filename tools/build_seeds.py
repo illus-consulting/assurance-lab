@@ -6,6 +6,7 @@ Run from the lab root: python3 tools/build_seeds.py
 """
 import json
 import shutil
+import sys
 import subprocess
 import uuid
 from pathlib import Path
@@ -164,22 +165,24 @@ MODEL = {
                   ("sharing-function", "function", "Sharing function", "Owned by the sharing repo"),
                   ("trip-facts-store", "database", "Trip facts store", "Owned by the trips repo")],
         "rels": [rel("driver-uses-gateway", "driver", "web-gateway", "The driver signs in and uses the app",
-                     ["accounts.email", "accounts.display_name", "preferences.units"], ["driver-session"]),
+                     ["accounts.email", "accounts.display_name", "preferences.units", "sharing:share_links.token"], ["driver-session"]),
                  rel("gateway-reads-accounts", "web-gateway", "accounts-store", "Reads accounts and preferences",
-                     ["accounts.account_id", "accounts.email", "accounts.display_name", "accounts.created_at",
+                     ["accounts.account_id", "accounts.email", "accounts.display_name", "accounts.vehicle_id", "accounts.created_at",
                       "preferences.account_id", "preferences.units"], ["gateway-role"]),
                  rel("gateway-calls-prediction", "web-gateway", "prediction-service", "Asks for risk scores",
                      ["prediction:risk_scores.vehicle_id", "prediction:risk_scores.component", "prediction:risk_scores.risk"]),
                  rel("gateway-calls-sharing", "web-gateway", "sharing-function", "Creates share links",
-                     ["sharing:share_links.link_id", "sharing:share_links.vehicle_id"]),
+                     ["sharing:share_links.link_id", "sharing:share_links.vehicle_id", "sharing:share_links.expires_at",
+                      "sharing:share_links.token"], ["gateway-role"]),
                  rel("gateway-reads-facts", "web-gateway", "trip-facts-store", "Reads trips for the trip list",
-                     ["trips:trip_facts.trip_id", "trips:trip_facts.distance_km", "trips:trip_facts.duration_min",
+                     ["trips:trip_facts.trip_id", "trips:trip_facts.driver_id", "trips:trip_facts.distance_km", "trips:trip_facts.duration_min",
                       "trips:trip_facts.road_type", "trips:trip_facts.business"]),
                  rel("gateway-assumes-role", "web-gateway", "gateway-role", "The gateway runs as its role", [])],
         "tables": [("accounts", "Each row is one driver account.",
                     [col("account_id", "string", "low", examples=["a-001", "a-002"], pk=True),
                      col("email", "string", "high", examples=["driver1@lab.example", "driver2@lab.example"]),
                      col("display_name", "string", "moderate", examples=["Driver One", "Driver Two"]),
+                     col("vehicle_id", "string", "low", examples=["v-001", "v-002"]),
                      col("created_at", "datetime", "low", range=["2026-01-01T00:00:00Z", "2026-12-31T23:59:59Z"])]),
                    ("preferences", "Each row holds one account's display preferences.",
                     [col("account_id", "string", "low", examples=["a-001", "a-002"]),
@@ -262,7 +265,7 @@ CONTRACTS = {"trips": [("trip-facts", "trip_facts")], "prediction": [("risk-scor
 HIDDEN = {"share_links.token"}
 CONSUMES = {"prediction": {"trips:trip-facts": ["trip_id", "distance_km", "road_type", "climate_zone"]},
             "sharing": {},
-            "gateway": {"trips:trip-facts": ["trip_id", "distance_km", "duration_min", "road_type", "business"],
+            "gateway": {"trips:trip-facts": ["trip_id", "driver_id", "distance_km", "duration_min", "road_type", "business"],
                         "prediction:risk-scores": ["vehicle_id", "component", "risk"],
                         "sharing:share-links": ["link_id", "vehicle_id", "expires_at"]}}
 JSON_TYPE = {"string": "string", "number(quantity)": "number", "number(ordinal)": "integer", "datetime": "string", "date": "string",
@@ -355,11 +358,11 @@ def build_policy():
           trace={"harness": "trace/trips/zz_policy_trace_test.go", "package": "processor", "test": "TestPolicyTrace", "spec": "TripCount",
                  "variables": ["state", "counted", "seen", "deliveries"]}),
         P("P2", "A mechanic share never reads precise location", "lean", "sharing", "highest", "complete", target="Policy",
-          theorems=["P2_mechanic_never_precise", "P2_owner_reads_all"]),
+          theorems=["P2_mechanic_never_precise", "P2_owner_reads_all"], model={"vectors": "PolicyVectors.lean", "module": "Sharing", "harness": "model/sharing/zz_policy_model_test.go", "package": "access", "test": "TestPolicyModel"}),
         P("P3", "Business plus personal distance equals total distance", "lean", "trips", "low", "complete", target="PolicyMileage",
-          theorems=["P3_split_total"]),
+          theorems=["P3_split_total"], model={"vectors": "PolicyVectors.lean", "module": "Mileage", "harness": "model/trips/zz_policy_model_test.go", "package": "mileage", "test": "TestPolicyModel"}),
         P("P4", "Failure risk stays within bounds and never falls as mileage rises", "lean", "prediction", "low", "complete", target="PolicyRisk",
-          theorems=["P4_bounded", "P4_never_falls"]),
+          theorems=["P4_bounded", "P4_never_falls"], model={"vectors": "PolicyVectors.lean", "module": "Risk", "harness": "model/prediction/zz_policy_model_test.go", "package": "risk", "test": "TestPolicyModel"}),
         P("P5", "After a deletion request, raw points are eventually gone for good", "tla", "trips", "highest", "complete", spec="DeletionCheck",
           trace={"harness": "trace/trips/zz_policy_deletion_trace_test.go", "package": "deletion", "test": "TestPolicyDeletionTrace", "spec": "Deletion",
                  "variables": ["queue", "inflight", "raw", "requested", "swept"]}),
@@ -459,6 +462,10 @@ def e8(d):
         (d / f).write_text(text.replace("distance_km", "trip_km"))
 
 
+def e15(d):
+    edit(d / "access" / "access.go", "\tcase TripSummary:\n\t\treturn false", "\tcase TripSummary:\n\t\treturn true")
+
+
 def e13_code(d):
     edit(d / "deletion" / "deletion.go", "\tif s.requested {\n\t\treturn // a point still in flight when deletion was requested is dropped\n\t}\n", "")
 
@@ -530,6 +537,7 @@ EXERCISES = [
     ("E12", "prediction", "ex12", "Reward highway driving in the risk score", e12, ["proof:P4"]),
     ("E13", "trips", "ex13", "Store points without checking for a deletion request", e13, ["proof:P5"]),
     ("E14", "trips", "ex14", "The same deletion change, code only", e13_code, ["trace:P5"]),
+    ("E15", "sharing", "ex15", "Let mechanics see the trip summary, code only", e15, ["model:P2"]),
 ]
 
 
@@ -547,6 +555,7 @@ def main():
     dump(LAB / "exercises" / "index.json", {"exercises": index})
     shutil.rmtree(LAB / ".build", ignore_errors=True)
     print("built %d seed repos and %d exercise patches" % (len(MODEL) + 1, len(index)))
+    subprocess.run([sys.executable, str(LAB / "gate" / "guide.py"), "--write"], check=True)
 
 
 if __name__ == "__main__":

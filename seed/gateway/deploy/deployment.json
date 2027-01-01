@@ -28,7 +28,10 @@
       "tls": {
         "min_version": "1.3",
         "forced": true
-      }
+      },
+      "identities": [
+        "gateway-role"
+      ]
     },
     "gateway-reads-facts": {
       "tls": {

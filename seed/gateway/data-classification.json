@@ -2,6 +2,7 @@
   "accounts.account_id": "low",
   "accounts.email": "high",
   "accounts.display_name": "moderate",
+  "accounts.vehicle_id": "low",
   "accounts.created_at": "low",
   "preferences.account_id": "low",
   "preferences.units": "low"

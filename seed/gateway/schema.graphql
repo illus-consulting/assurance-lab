@@ -26,6 +26,7 @@ type RiskScore {
 type ShareLink {
   id: ID! @sensitivity(class: LOW)
   expiresAt: String! @sensitivity(class: LOW)
+  url: String! @sensitivity(class: HIGH)
 }
 
 type Query {
@@ -35,5 +36,5 @@ type Query {
 }
 
 type Mutation {
-  createShareLink(vehicleId: ID!): ShareLink! @sensitivity(class: LOW)
+  createShareLink(vehicleId: ID!): ShareLink! @sensitivity(class: HIGH)
 }

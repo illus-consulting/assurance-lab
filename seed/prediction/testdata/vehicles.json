@@ -1,0 +1,4 @@
+[
+ {"vehicle_id": "v-001", "driver_id": "d-01", "vin": "1LABEXAMPLE000001", "make": "Example Motors", "model": "Roadster", "model_year": 2019, "odometer_km": 82000},
+ {"vehicle_id": "v-002", "driver_id": "d-02", "vin": "1LABEXAMPLE000002", "make": "Sample Auto", "model": "Hauler", "model_year": 2015, "odometer_km": 214000}
+]

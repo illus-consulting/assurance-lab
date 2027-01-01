@@ -405,7 +405,66 @@ The model still says an in-flight point is dropped after a deletion request. The
 
 **Fix.** `git checkout ex14 && git checkout main -- deletion`, commit and push.
 
-## 5. The nightly run
+### E15. Changing the code and not the Lean model
+
+A developer lets mechanics see the trip summary by changing one line of `access/access.go`. `Sharing.lean` is left alone.
+
+```
+cd work/sharing
+git push origin ex15
+```
+
+```
+  SKIP  proof:P2         A mechanic share never reads precise location. Owed once this repo touches highest data; it touches high
+  FAIL  model:P2         the code disagrees with Sharing.lean. mechanic reading trip summary: the model says false, the code says true
+```
+
+The Lean proof is about `Sharing.lean`, and that file did not change. So the proof says nothing about this change.
+The `model` check closes that gap. The policy repo holds a list of inputs. The gate asks the Lean model for its answer on each one,
+runs the Go function on the same inputs, and compares. Sharing has eight cases, which is every viewer and field, so its check is complete.
+Mileage and risk are checked on samples.
+
+The check runs even though P2 is skipped. Whether the proof is owed depends on the data the repo touches. Whether the code matches its model does not.
+
+**Fix.** Either `git checkout ex15 && git checkout main -- access`, or change `Sharing.lean` to match and see what P2 then says with `make gate REPO=sharing ALL=1`.
+
+## 5. Run the app
+
+The four services are real programs. This step builds them from whatever is checked out under `work/` and runs them:
+
+```
+make app-up
+```
+
+Open `http://localhost:8080` and sign in as a demo driver. Then:
+
+1. **Drive a highway trip.** The page sends 12 GPS points to the ingest API. The trip processor starts once per point and the trip appears.
+2. **Send the last trip again.** The distance does not change. That is P1 in the running app: each point counts once.
+3. **Create a share link** and open it in a private window. It shows service records and nothing else. That is P2.
+4. **Delete my GPS points.** The raw points go, and later points are dropped. That is P5.
+
+`app/compose.yaml` is the deployed form of the CALM files. Only the function runtime mounts the raw points store.
+The prediction service has no published port. The gateway mounts trip facts read-only.
+
+```
+make app-check
+```
+
+```
+  PASS  12 GPS points become one trip                                    7.339 km in 5.5 min on highway roads
+  PASS  The same points sent twice count once (P1)                       still 7.339 km
+  PASS  A mechanic's link shows service records and nothing else (P2)    fields: description, odometer_km, performed_on
+  PASS  Deleting location history removes every GPS point for good (P5)  12 stored before, 0 after, and a late point was dropped
+  PASS  No log line carries a coordinate, an email or a token (P6)       63 log lines read
+```
+
+`app-check` drives the app from outside and looks for what each proof promises. It deletes the second demo driver's location history,
+so run `make app-down` and `make app-up` before you run it again.
+
+To see a rejected change running, check out an exercise branch and rebuild. For example, `git checkout ex15` in `work/sharing`,
+then `make app-up`: the gate would have refused this, and nothing in the running app looks wrong. `make app-down` stops the app and removes its data.
+
+## 6. The nightly run
 
 Selection by class depends on honest data flows. If a flow is missing from `flows.json`, a proof may be skipped that should have run.
 So every proof also runs on a schedule, whatever the flows say:
@@ -414,26 +473,27 @@ So every proof also runs on a schedule, whatever the flows say:
 make gate REPO=sharing ALL=1
 ```
 
-## 6. Fill in the matrix
+## 7. Fill in the matrix
 
 Mark which checks rejected each change. The answers are at the end.
 
-| Change | Data dictionary | Contracts | CALM | OSCAL evidence | Policy-owned | Unit tests | TLA+ proof | Trace | Lean proof |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 Raw read with no controls | | | | | | | | | |
-| E2 TLS no longer forced | | | | | | | | | |
-| E3 Seen-on-acknowledge refactor | | | | | | | | | |
-| E4 Trip map for mechanics | | | | | | | | | |
-| E5 Unclassified column | | | | | | | | | |
-| E6 Relaxed invariant | | | | | | | | | |
-| E7 Share built on raw points | | | | | | | | | |
-| E8 Field renamed | | | | | | | | | |
-| E9 Request body in the log | | | | | | | | | |
-| E10 Trip start location | | | | | | | | | |
-| E11 Code changed, model not | | | | | | | | | |
-| E12 Highway bonus | | | | | | | | | |
-| E13 Deletion check removed | | | | | | | | | |
-| E14 Deletion code changed, model not | | | | | | | | | |
+| Change | Data dictionary | Contracts | CALM | OSCAL evidence | Policy-owned | Unit tests | TLA+ proof | Trace | Lean proof | Model |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 Raw read with no controls | | | | | | | | | | |
+| E2 TLS no longer forced | | | | | | | | | | |
+| E3 Seen-on-acknowledge refactor | | | | | | | | | | |
+| E4 Trip map for mechanics | | | | | | | | | | |
+| E5 Unclassified column | | | | | | | | | | |
+| E6 Relaxed invariant | | | | | | | | | | |
+| E7 Share built on raw points | | | | | | | | | | |
+| E8 Field renamed | | | | | | | | | | |
+| E9 Request body in the log | | | | | | | | | | |
+| E10 Trip start location | | | | | | | | | | |
+| E11 Code changed, model not | | | | | | | | | | |
+| E12 Highway bonus | | | | | | | | | | |
+| E13 Deletion check removed | | | | | | | | | | |
+| E14 Deletion code changed, model not | | | | | | | | | | |
+| E15 Mechanics see the trip summary | | | | | | | | | | |
 
 Then answer three questions:
 
@@ -441,13 +501,14 @@ Then answer three questions:
 2. Which check would you remove last, and why?
 3. In E4 every document was accurate. What does that tell you about documentation checks alone?
 
-## 7. Limits to keep in mind
+## 8. Limits to keep in mind
 
-- **Models can drift from code.** The trace checks tie `processor.go` and `deletion.go` to their TLA+ models, each for one fixed schedule. The Lean models (`Sharing.lean`, `Risk.lean`, `Mileage.lean`) are tied to their Go code only by review.
+- **Models can drift from code.** The trace checks tie `processor.go` and `deletion.go` to their TLA+ models, each for one fixed schedule. The model checks tie `Sharing.lean`, `Risk.lean` and `Mileage.lean` to their Go functions on the inputs the policy repo lists: every case for sharing, samples for the other two.
 - **Contracts are checked by field name.** The gate confirms that every consumed field still exists. It does not compare types, and the OpenAPI file gets a structural check only.
 - **TLC checks a finite model.** P1 and P5 hold for two points. That is strong evidence, not a proof for every size.
 - **A proof is about its statement.** P4 shows the risk score is well-behaved. It says nothing about whether the prediction is accurate.
 - **Flows are declared.** The gate trusts `flows.json`. The nightly run limits the damage of a missing flow, but does not find it.
+- **The app is a stand-in for a deployment.** Stores are folders of JSON files, the queue is a folder, and sign-in has no passwords. `deploy/deployment.json` is still written by hand; the gate does not read `app/compose.yaml`.
 - **Local hooks can be edited.** The remotes are on your disk. The Forgejo chapter (`FORGE.md`) shows a git server that holds the rules out of reach.
 - **Approval is a stand-in.** The `Approved-by` line is typed text. The Forgejo chapter uses a required reviewer.
 
@@ -469,3 +530,4 @@ Then answer three questions:
 | E12 | Lean (P4) |
 | E13 | TLA+ proof (P5) |
 | E14 | Trace |
+| E15 | Model |

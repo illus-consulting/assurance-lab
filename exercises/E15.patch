@@ -1,0 +1,13 @@
+diff --git a/a/access/access.go b/b/access/access.go
+index a876ba0..ad71df5 100644
+--- a/a/access/access.go
++++ b/b/access/access.go
+@@ -30,7 +30,7 @@ func CanRead(v Viewer, f Field) bool {
+ 	case Odometer:
+ 		return true
+ 	case TripSummary:
+-		return false
++		return true
+ 	case PreciseLocation:
+ 		return false
+ 	}

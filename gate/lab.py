@@ -566,6 +566,46 @@ def generate_schema(ctx, build):
     return hints
 
 
+def check_model(ctx, proof):
+    """Evaluate the Lean model on policy-chosen inputs and check the Go function gives the same answers."""
+    name, m, tag = "model:%s" % proof["id"], proof["model"], proof["id"]
+    build = ctx.work / "lean-build"
+    build.mkdir(exist_ok=True)
+    for f in (ctx.policy / "lean" / ctx.service).iterdir():
+        shutil.copy(str(f), str(build))
+    if (ctx.tree / "lean").is_dir():
+        for f in (ctx.tree / "lean").glob("*.lean"):
+            shutil.copy(str(f), str(build))
+    rc, out, err = run_tool("lean", ["sh", "-c", "lake build %s >/dev/null 2>&1; lake env lean %s" % (m["module"], m["vectors"])], ctx.work, "lean-build")
+    if rc == 127:
+        return result(name, "error", "lake is not available", log=ctx.log(name, out + err))
+    vectors = [l for l in out.splitlines() if l.strip()]
+    if rc or not vectors:
+        first = next((l.strip() for l in (out + err).splitlines() if "error" in l), "lean exited %d" % rc)
+        return result(name, "fail", "the model %s.lean could not be evaluated: %s" % (m["module"], first[:160]), log=ctx.log(name, out + err))
+    (ctx.work / ("model-%s.txt" % tag)).write_text("\n".join(vectors) + "\n")
+    mt = ctx.work / ("model-tree-" + tag)
+    shutil.copytree(str(ctx.tree), str(mt))
+    pkg = mt / m["package"]
+    if not pkg.is_dir():
+        return result(name, "fail", "package %s is missing, so the code cannot be compared with the model" % m["package"])
+    shutil.copy(str(ctx.policy / m["harness"]), str(pkg / Path(m["harness"]).name))
+    rel = "../" * (len(Path(m["package"]).parts) + 1) + "model-%s.txt" % tag
+    rc, out2, err2 = run_tool("go", ["sh", "-c", "MODEL_VECTORS=%s go test ./%s -run %s -count=1 -v" % (rel, m["package"], m["test"])],
+                              ctx.work, "model-tree-" + tag)
+    text = out2 + err2
+    log = ctx.log(name, out + err + text)
+    if rc == 127:
+        return result(name, "error", "go is not available", log=log)
+    bad = [l.split("MISMATCH", 1)[1].strip() for l in text.splitlines() if "MISMATCH" in l]
+    if rc or bad:
+        if not bad:
+            bad = [l.strip() for l in text.splitlines() if ".go:" in l][:3] or ["go test exited %d" % rc]
+        return result(name, "fail", "the code disagrees with %s.lean. %s" % (m["module"], bad[0]), [""] + bad[1:6], log)
+    cases = re.search(r"CASES (\d+)", text)
+    return result(name, "pass", "the code agrees with %s.lean on %s cases" % (m["module"], cases.group(1) if cases else len(vectors)), log=log)
+
+
 def proof_tla(ctx, proof):
     name = "proof:%s" % proof["id"]
     build = ctx.work / "tla-build"
@@ -663,6 +703,11 @@ def run_service_gate(ctx):
         else:
             results.append(result(name, "not-selected", "%s. Owed once this repo touches %s data; it touches %s"
                                   % (proof["title"], proof["min_class"], touched)))
+        if proof.get("model") and proof["status"] == "complete":
+            try:
+                results.append(check_model(ctx, proof))
+            except Exception as e:
+                results.append(result("model:%s" % proof["id"], "error", "%s: %s" % (type(e).__name__, e)))
     return touched, results
 
 

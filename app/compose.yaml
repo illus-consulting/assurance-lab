@@ -1,0 +1,86 @@
+# The lab app. Started by `make app-up`, which builds each service from your clone under work/.
+# Which service can reach which data is decided here, by what is mounted where:
+# only the function runtime mounts the raw GPS points, and the prediction service has no published port.
+name: assurance-lab-app
+
+x-env: &env
+  env_file: ../.lab/app/env
+  restart: unless-stopped
+
+services:
+  ingest-api:
+    <<: *env
+    build: ../work/trips
+    command: ingest-api
+    environment: {QUEUE_DIR: /data/queue, ALLOWED_ORIGIN: "http://localhost:${LAB_APP_PORT:-8080}"}
+    ports: ["127.0.0.1:${LAB_INGEST_PORT:-8081}:8081"]
+    volumes: ["queue:/data/queue"]
+    networks: [edge]
+
+  # Stands in for a serverless runtime: starts the trip processor once per queue message.
+  function-runtime:
+    <<: *env
+    build: ../work/trips
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/queue/failed
+        while true; do
+          for f in /data/queue/*.json; do
+            [ -e "$$f" ] || continue
+            trip-processor "$$f" && rm "$$f" || mv "$$f" /data/queue/failed/
+          done
+          sleep 1
+        done
+    environment: {RAW_DIR: /data/raw, FACTS_DIR: /data/facts}
+    volumes: ["queue:/data/queue", "raw:/data/raw", "facts:/data/facts"]
+    network_mode: none
+
+  prediction:
+    <<: *env
+    build: ../work/prediction
+    command: ["sh", "-c", "cp -n /srv/seed/vehicles.json /data/vehicles/; exec prediction"]
+    environment: {VEHICLES_DIR: /data/vehicles, FACTS_DIR: /data/facts}
+    volumes: ["vehicles:/data/vehicles", "facts:/data/facts:ro"]
+    networks: [internal]
+    depends_on: [function-runtime]
+
+  # Stands in for a scheduled job: fetches public recall data once an hour.
+  recall-fetcher:
+    <<: *env
+    build: ../work/prediction
+    command: ["sh", "-c", "while true; do recall-fetcher; sleep 3600; done"]
+    environment: {VEHICLES_DIR: /data/vehicles, RECALL_SOURCE: /srv/seed/recall-source.json}
+    volumes: ["vehicles:/data/vehicles"]
+    network_mode: none
+
+  sharing:
+    <<: *env
+    build: ../work/sharing
+    command: ["sh", "-c", "cp -n /srv/seed/service_records.json /data/history/; exec sharing"]
+    environment: {HISTORY_DIR: /data/history, PUBLIC_URL: "http://localhost:${LAB_SHARING_PORT:-8083}"}
+    ports: ["127.0.0.1:${LAB_SHARING_PORT:-8083}:8083"]
+    volumes: ["history:/data/history"]
+    networks: [edge, internal]
+
+  gateway:
+    <<: *env
+    build: ../work/gateway
+    command: ["sh", "-c", "cp -n /srv/seed/accounts.json /data/accounts/; exec gateway"]
+    environment:
+      ACCOUNTS_DIR: /data/accounts
+      FACTS_DIR: /data/facts
+      PREDICTION_URL: http://prediction:8082
+      SHARING_URL: http://sharing:8083
+      INGEST_PUBLIC_URL: "http://localhost:${LAB_INGEST_PORT:-8081}"
+    ports: ["127.0.0.1:${LAB_APP_PORT:-8080}:8080"]
+    volumes: ["accounts:/data/accounts", "facts:/data/facts:ro"]
+    networks: [edge, internal]
+    depends_on: [function-runtime, prediction, sharing]
+
+networks:
+  edge: {}
+  internal: {internal: true}
+
+volumes: {queue: {}, raw: {}, facts: {}, vehicles: {}, history: {}, accounts: {}}

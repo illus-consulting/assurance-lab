@@ -1,0 +1,5 @@
+[
+ {"record_id": "s-001", "vehicle_id": "v-001", "performed_on": "2026-01-15", "description": "Brake pads replaced", "odometer_km": 76500},
+ {"record_id": "s-002", "vehicle_id": "v-001", "performed_on": "2026-06-02", "description": "Tire rotation", "odometer_km": 80100},
+ {"record_id": "s-003", "vehicle_id": "v-002", "performed_on": "2026-03-20", "description": "Battery replaced", "odometer_km": 209000}
+]

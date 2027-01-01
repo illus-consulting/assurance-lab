@@ -1,0 +1,5 @@
+[
+ {"recall_id": "r-2026-001", "make": "Example Motors", "model": "Roadster", "model_year": 2019, "component": "brakes"},
+ {"recall_id": "r-2026-002", "make": "Sample Auto", "model": "Hauler", "model_year": 2015, "component": "battery"},
+ {"recall_id": "r-2026-003", "make": "Sample Auto", "model": "Hauler", "model_year": 2015, "component": "battery"}
+]

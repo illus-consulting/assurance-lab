@@ -10,5 +10,6 @@
   "RiskScore.component": "prediction:risk_scores.component",
   "RiskScore.risk": "prediction:risk_scores.risk",
   "ShareLink.id": "sharing:share_links.link_id",
-  "ShareLink.expiresAt": "sharing:share_links.expires_at"
+  "ShareLink.expiresAt": "sharing:share_links.expires_at",
+  "ShareLink.url": "sharing:share_links.token"
 }

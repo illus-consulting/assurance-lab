@@ -1,6 +1,7 @@
 {
   "trips:trip-facts": [
     "trip_id",
+    "driver_id",
     "distance_km",
     "duration_min",
     "road_type",

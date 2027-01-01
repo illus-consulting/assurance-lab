@@ -5,7 +5,8 @@
       "columns": [
         "accounts.email",
         "accounts.display_name",
-        "preferences.units"
+        "preferences.units",
+        "sharing:share_links.token"
       ]
     },
     {
@@ -14,6 +15,7 @@
         "accounts.account_id",
         "accounts.email",
         "accounts.display_name",
+        "accounts.vehicle_id",
         "accounts.created_at",
         "preferences.account_id",
         "preferences.units"
@@ -31,13 +33,16 @@
       "relationship": "gateway-calls-sharing",
       "columns": [
         "sharing:share_links.link_id",
-        "sharing:share_links.vehicle_id"
+        "sharing:share_links.vehicle_id",
+        "sharing:share_links.expires_at",
+        "sharing:share_links.token"
       ]
     },
     {
       "relationship": "gateway-reads-facts",
       "columns": [
         "trips:trip_facts.trip_id",
+        "trips:trip_facts.driver_id",
         "trips:trip_facts.distance_km",
         "trips:trip_facts.duration_min",
         "trips:trip_facts.road_type",

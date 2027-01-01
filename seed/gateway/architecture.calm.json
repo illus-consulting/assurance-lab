@@ -190,6 +190,20 @@
               }
             }
           ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "gateway-role"
+                ]
+              }
+            }
+          ]
         }
       }
     },

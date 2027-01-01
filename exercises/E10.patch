@@ -1,18 +1,18 @@
 diff --git a/a/schema-sources.json b/b/schema-sources.json
-index 779a6e0..c917570 100644
+index 9f066a5..73790af 100644
 --- a/a/schema-sources.json
 +++ b/b/schema-sources.json
-@@ -10,5 +10,7 @@
-   "RiskScore.component": "prediction:risk_scores.component",
+@@ -11,5 +11,7 @@
    "RiskScore.risk": "prediction:risk_scores.risk",
    "ShareLink.id": "sharing:share_links.link_id",
--  "ShareLink.expiresAt": "sharing:share_links.expires_at"
-+  "ShareLink.expiresAt": "sharing:share_links.expires_at",
+   "ShareLink.expiresAt": "sharing:share_links.expires_at",
+-  "ShareLink.url": "sharing:share_links.token"
++  "ShareLink.url": "sharing:share_links.token",
 +  "Trip.startLat": "trips:gps_points.lat",
 +  "Trip.startLon": "trips:gps_points.lon"
  }
 diff --git a/a/schema.graphql b/b/schema.graphql
-index bb5eb7e..89f57a1 100644
+index 965c3e9..f74e479 100644
 --- a/a/schema.graphql
 +++ b/b/schema.graphql
 @@ -16,6 +16,8 @@ type Trip {

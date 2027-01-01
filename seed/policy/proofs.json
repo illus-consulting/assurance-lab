@@ -32,7 +32,14 @@
       "theorems": [
         "P2_mechanic_never_precise",
         "P2_owner_reads_all"
-      ]
+      ],
+      "model": {
+        "vectors": "PolicyVectors.lean",
+        "module": "Sharing",
+        "harness": "model/sharing/zz_policy_model_test.go",
+        "package": "access",
+        "test": "TestPolicyModel"
+      }
     },
     {
       "id": "P3",
@@ -44,7 +51,14 @@
       "target": "PolicyMileage",
       "theorems": [
         "P3_split_total"
-      ]
+      ],
+      "model": {
+        "vectors": "PolicyVectors.lean",
+        "module": "Mileage",
+        "harness": "model/trips/zz_policy_model_test.go",
+        "package": "mileage",
+        "test": "TestPolicyModel"
+      }
     },
     {
       "id": "P4",
@@ -57,7 +71,14 @@
       "theorems": [
         "P4_bounded",
         "P4_never_falls"
-      ]
+      ],
+      "model": {
+        "vectors": "PolicyVectors.lean",
+        "module": "Risk",
+        "harness": "model/prediction/zz_policy_model_test.go",
+        "package": "risk",
+        "test": "TestPolicyModel"
+      }
     },
     {
       "id": "P5",

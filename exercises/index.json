@@ -149,6 +149,16 @@
       "expect_fail": [
         "trace:P5"
       ]
+    },
+    {
+      "id": "E15",
+      "repo": "sharing",
+      "branch": "ex15",
+      "title": "Let mechanics see the trip summary, code only",
+      "patch": "E15.patch",
+      "expect_fail": [
+        "model:P2"
+      ]
     }
   ]
 }
