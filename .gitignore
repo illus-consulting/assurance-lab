@@ -2,4 +2,3 @@
 work/
 .build/
 __pycache__/
-test-run.log
