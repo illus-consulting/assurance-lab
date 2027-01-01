@@ -4,12 +4,12 @@
     "status": "pass",
     "summary": "14 columns, all classified",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/data-dictionary.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/data-dictionary.log"
   },
   {
     "check": "data-flows",
     "status": "pass",
-    "summary": "5 flows match the architecture",
+    "summary": "6 flows match the architecture",
     "detail": [],
     "log": null
   },
@@ -22,24 +22,27 @@
   },
   {
     "check": "calm",
-    "status": "pass",
-    "summary": "5 relationships meet the pattern and their class controls",
-    "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/calm.log"
+    "status": "fail",
+    "summary": "/relationships/prediction-reads-raw-points must have required property 'controls'",
+    "detail": [
+      "/relationships/prediction-reads-raw-points must have required property 'controls'",
+      "prediction-reads-raw-points carries highest data and lacks control ac-3, sc-8"
+    ],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/calm.log"
   },
   {
     "check": "oscal",
     "status": "pass",
-    "summary": "2 controls satisfied for commit c04a2d9",
+    "summary": "2 controls satisfied for commit 951c0b1",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/oscal.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/oscal.log"
   },
   {
     "check": "deployment",
-    "status": "fail",
-    "summary": "Prediction service is given the raw points store, and the architecture declares no connection between them",
+    "status": "pass",
+    "summary": "2 services deployed as the architecture says: 4 store mounts, 1 service link, 0 open ports",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/deployment.log"
+    "log": null
   },
   {
     "check": "policy-owned",
@@ -53,27 +56,27 @@
     "status": "pass",
     "summary": "1 packages pass go test",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/unit-tests.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/unit-tests.log"
   },
   {
     "check": "proof:P4",
     "status": "pass",
     "summary": "Failure risk stays within bounds and never falls as mileage rises. 2 theorems proved",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/proof-P4.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/proof-P4.log"
   },
   {
     "check": "model:P4",
     "status": "pass",
     "summary": "the code agrees with Risk.lean on 160 cases",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/model-P4.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/model-P4.log"
   },
   {
     "check": "proof:P6",
     "status": "pass",
     "summary": "Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved",
     "detail": [],
-    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/proof-P6.log"
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-3450/results/proof-P6.log"
   }
 ]

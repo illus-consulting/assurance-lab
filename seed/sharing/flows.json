@@ -22,7 +22,8 @@
         "service_records.performed_on",
         "service_records.description",
         "service_records.odometer_km"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "sharing-assumes-role",

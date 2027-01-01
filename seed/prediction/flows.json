@@ -7,7 +7,8 @@
         "trips:trip_facts.distance_km",
         "trips:trip_facts.road_type",
         "trips:trip_facts.climate_zone"
-      ]
+      ],
+      "access": "read"
     },
     {
       "relationship": "prediction-reads-vehicles",
@@ -21,7 +22,8 @@
         "risk_scores.vehicle_id",
         "risk_scores.component",
         "risk_scores.risk"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "fetcher-pulls-recalls",
@@ -41,7 +43,8 @@
         "recalls.model",
         "recalls.model_year",
         "recalls.component"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "prediction-assumes-role",

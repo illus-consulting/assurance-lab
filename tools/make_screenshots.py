@@ -64,7 +64,7 @@ async def main():
     terms = [("setup", "make selftest", "selftest.txt"), ("gate-pass", "make gate REPO=trips", "gate-trips.txt"),
              ("push-e1", "git push origin ex1", "push-ex1.txt"), ("push-e3", "git push origin ex3", "push-ex3.txt"),
              ("push-e7-secure", "git push origin ex7-secure", "push-ex7-secure.txt"), ("push-e15", "git push origin ex15", "push-ex15.txt"),
-             ("push-e16", "git push origin ex16", "push-ex16.txt"), ("app-check", "make app-check", "app-check.txt"),
+             ("push-e16", "git push origin ex16", "push-ex16.txt"), ("push-e17", "git push origin ex17", "push-ex17.txt"), ("app-check", "make app-check", "app-check.txt"),
              ("app-check-e4", "make app-check", "app-check-ex4.txt"), ("forge-check", "make forge-check", "forge-check.txt")]
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--no-proxy-server"])

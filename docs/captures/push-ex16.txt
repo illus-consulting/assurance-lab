@@ -1,10 +1,10 @@
 remote: 
-remote: Gate for prediction @ c04a2d9   (touches: high)        
+remote: Gate for prediction @ 863fa9a   (touches: high)        
 remote:   PASS  data-dictionary  14 columns, all classified        
 remote:   PASS  data-flows       5 flows match the architecture        
 remote:   PASS  contracts        1 published, 4 consumed fields, all present        
 remote:   PASS  calm             5 relationships meet the pattern and their class controls        
-remote:   PASS  oscal            2 controls satisfied for commit c04a2d9        
+remote:   PASS  oscal            2 controls satisfied for commit 863fa9a        
 remote:   FAIL  deployment       Prediction service is given the raw points store, and the architecture declares no connection between them        
 remote:   PASS  policy-owned     no policy-owned files in this repo        
 remote:   PASS  unit-tests       1 packages pass go test        

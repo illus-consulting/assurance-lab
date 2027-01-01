@@ -410,6 +410,7 @@ def compose_services(path):
     for name, svc in load(path).get("services", {}).items():
         nets = [] if svc.get("network_mode") == "none" else list(svc.get("networks", []))
         out[name] = {"node": svc.get("labels", {}).get("calm.node"), "volumes": [str(v).split(":")[0] for v in svc.get("volumes", [])],
+                     "readonly": {str(v).split(":")[0] for v in svc.get("volumes", []) if str(v).endswith(":ro")},
                      "networks": nets, "ports": bool(svc.get("ports"))}
     return out
 
@@ -422,7 +423,7 @@ def check_deployment(ctx):
         return result(name, "fail", "deploy/compose.json is missing or declares no services")
     rules = load(ctx.policy / "deploy" / "stores.json")
     store_of, deployable = rules["volumes"], set(rules["deployable"])
-    nodes, links, everyone = {}, set(), {}
+    nodes, links, everyone, access = {}, set(), {}, {}
     trees = [ctx.tree] + ([d for d in sorted(ctx.others.iterdir()) if d.is_dir()] if ctx.others.exists() else [])
     for i, tree in enumerate(trees):
         arch = load(tree / "architecture.calm.json") if (tree / "architecture.calm.json").exists() else {}
@@ -431,7 +432,11 @@ def check_deployment(ctx):
                 nodes[n["unique-id"]] = n
         for r in arch.get("relationships", []):
             c = r.get("relationship-type", {}).get("connects", {})
-            links.add(frozenset((c.get("source", {}).get("node"), c.get("destination", {}).get("node"))))
+            pair = frozenset((c.get("source", {}).get("node"), c.get("destination", {}).get("node")))
+            links.add(pair)
+            access.setdefault(pair, set())
+            flows = load(tree / "flows.json").get("flows", []) if (tree / "flows.json").exists() else []
+            access[pair].update(f.get("access") for f in flows if f.get("relationship") == r.get("unique-id"))
         if i:
             everyone.update({k: v for k, v in compose_services(tree / "deploy" / "compose.json").items()})
     everyone.update(mine)
@@ -459,6 +464,14 @@ def check_deployment(ctx):
             else:
                 held.add(store)
                 mounts += 1
+                declared = access.get(frozenset((node, store)), set()) - {None}
+                readonly = vol in svc["readonly"]
+                if not declared:
+                    problems.append("flows.json does not say whether %s reads or writes the %s. Add \"access\": \"read\" or \"write\" to that flow" % (title(node), title(store).lower()))
+                elif "write" not in declared and not readonly:
+                    problems.append("%s is given the %s read-write, and flows.json says it only reads it" % (title(node), title(store).lower()))
+                elif "write" in declared and readonly:
+                    problems.append("flows.json says %s writes the %s, and the deployment gives it read-only" % (title(node), title(store).lower()))
         for store in sorted(set(store_of.values())):
             if linked(node, store) and store not in held:
                 problems.append("the architecture connects %s to the %s, and the deployment does not give it that store" % (title(node), title(store).lower()))

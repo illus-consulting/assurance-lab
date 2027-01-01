@@ -309,6 +309,39 @@ def cmd_check():
     return 0 if ok else 1
 
 
+def cmd_shots():
+    """Saves pictures of four Forgejo pages to docs/img with headless Chrome. No sign-in: the lab's repos are public on this local server."""
+    browsers = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+                shutil.which("google-chrome") or "", shutil.which("chromium") or ""]
+    browser = os.environ.get("CHROME") or next((b for b in browsers if b and os.path.exists(b)), None)
+    if not browser:
+        print("No Chrome, Chromium, Edge or Brave found. Set CHROME to the browser's program file.")
+        return 1
+    pages = [("forge-pulls", "/%s/trips/pulls" % ORG, 1100), ("forge-rejected", "/%s/prediction/pulls/1" % ORG, 1700),
+             ("forge-policy", "/%s/policy/pulls/1" % ORG, 1500), ("forge-accepted", "/%s/sharing/pulls/3" % ORG, 1500)]
+    out = lab.LAB / "docs" / "img"
+    out.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for name, path, height in pages:
+        try:
+            page = OPENER.open(URL + path, timeout=10)
+            ok = page.status == 200 and "/user/login" not in page.geturl()
+        except Exception:
+            ok = False
+        if not ok:
+            print("  SKIP %s: %s is not open without signing in. Is the chapter up (make forge-up)?" % (name, path))
+            failed += 1
+            continue
+        target = out / (name + ".png")
+        subprocess.run([browser, "--headless=new", "--hide-scrollbars", "--no-first-run", "--disable-gpu", "--no-proxy-server", "--window-size=1300,%d" % height,
+                        "--virtual-time-budget=6000", "--screenshot=%s" % target, URL + path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+        good = target.exists() and target.stat().st_size > 20000
+        failed += not good
+        print("  %s %s" % ("SAVED" if good else "FAILED", target.relative_to(lab.LAB)))
+    return 1 if failed else 0
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "up":
@@ -319,7 +352,9 @@ def main(argv):
         return cmd_listen()
     if cmd == "check":
         return cmd_check()
-    print("usage: forge.py up | check | down")
+    if cmd == "shots":
+        return cmd_shots()
+    print("usage: forge.py up | check | shots | down")
     return 2
 
 

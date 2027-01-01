@@ -1,11 +1,11 @@
 remote: 
-remote: Gate for prediction @ dda6223   (touches: highest)        
+remote: Gate for prediction @ 951c0b1   (touches: highest)        
 remote:   PASS  data-dictionary  14 columns, all classified        
 remote:   PASS  data-flows       6 flows match the architecture        
 remote:   PASS  contracts        1 published, 4 consumed fields, all present        
 remote:   FAIL  calm             /relationships/prediction-reads-raw-points must have required property 'controls'        
 remote:                          prediction-reads-raw-points carries highest data and lacks control ac-3, sc-8        
-remote:   PASS  oscal            2 controls satisfied for commit dda6223        
+remote:   PASS  oscal            2 controls satisfied for commit 951c0b1        
 remote:   PASS  deployment       2 services deployed as the architecture says: 4 store mounts, 1 service link, 0 open ports        
 remote:   PASS  policy-owned     no policy-owned files in this repo        
 remote:   PASS  unit-tests       1 packages pass go test        

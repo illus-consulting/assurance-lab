@@ -14,6 +14,10 @@ make forge-check
 
 ![make forge-check judging every pull request](docs/img/term-forge-check.png)
 
+Each exercise is an open pull request in Forgejo:
+
+![The trips repo's pull requests](docs/img/forge-pulls.png)
+
 `make forge-up` starts Forgejo in Docker at http://localhost:3000 and sets up:
 
 - An organisation, `lab`, with the same five repos.
@@ -27,6 +31,20 @@ Passwords are generated for you and saved in `.lab/forge/credentials.txt`. Nothi
 `make forge-check` waits until the gate has judged every pull request and confirms each result. With Docker this takes several minutes the first time.
 
 ## What to look at
+
+A rejected pull request shows the gate's full output as a comment, a failed required check, and no way to merge:
+
+![A pull request rejected by the gate](docs/img/forge-rejected.png)
+
+An accepted one shows the check passed:
+
+![A pull request accepted by the gate](docs/img/forge-accepted.png)
+
+The policy pull request passes the gate and still waits for the reviewer:
+
+![The policy pull request waiting for approval](docs/img/forge-policy.png)
+
+`make forge-shots` saves these pictures again from your own running copy.
 
 Sign in as `dev`.
 

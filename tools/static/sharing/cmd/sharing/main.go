@@ -131,6 +131,9 @@ func main() {
 					trips = append(trips, trip{DistanceKm: t.DistanceKm, DurationMin: t.DurationMin})
 				}
 			}
+			if trips == nil {
+				trips = []trip{}
+			}
 			out["trips"] = trips
 		}
 		var places []location

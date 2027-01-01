@@ -117,10 +117,10 @@ index 597556f..ce3e431 100644
    }
  }
 diff --git a/a/flows.json b/b/flows.json
-index 239468c..9300e75 100644
+index 7112286..cdcc68c 100644
 --- a/a/flows.json
 +++ b/b/flows.json
-@@ -46,6 +46,14 @@
+@@ -49,6 +49,15 @@
      {
        "relationship": "prediction-assumes-role",
        "columns": []
@@ -131,7 +131,8 @@ index 239468c..9300e75 100644
 +        "trips:gps_points.lat",
 +        "trips:gps_points.lon",
 +        "trips:gps_points.recorded_at"
-+      ]
++      ],
++      "access": "read"
      }
    ],
    "derivations": [

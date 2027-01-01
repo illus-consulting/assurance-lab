@@ -18,6 +18,15 @@
         "gateway-role"
       ]
     },
+    "seeder-writes-accounts": {
+      "tls": {
+        "min_version": "1.3",
+        "forced": true
+      },
+      "identities": [
+        "accounts-seeder"
+      ]
+    },
     "gateway-calls-prediction": {
       "tls": {
         "min_version": "1.3",

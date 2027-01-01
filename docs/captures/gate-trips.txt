@@ -1,10 +1,10 @@
 
-Gate for trips @ 369e05c   (touches: highest)
+Gate for trips @ 6c23d41   (touches: highest)
   PASS  data-dictionary  13 columns, all classified
   PASS  data-flows       6 flows match the architecture
   PASS  contracts        1 published, 0 consumed fields, all present
   PASS  calm             6 relationships meet the pattern and their class controls
-  PASS  oscal            2 controls satisfied for commit 369e05c
+  PASS  oscal            2 controls satisfied for commit 6c23d41
   PASS  deployment       2 services deployed as the architecture says: 4 store mounts, 0 service links, 1 open port
   PASS  policy-owned     no policy-owned files in this repo
   PASS  unit-tests       5 packages pass go test

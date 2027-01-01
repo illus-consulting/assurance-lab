@@ -26,6 +26,12 @@
       "description": "Driver accounts and preferences"
     },
     {
+      "unique-id": "accounts-seeder",
+      "node-type": "scheduled-job",
+      "name": "Accounts seeder",
+      "description": "Loads the demo accounts. Lab only"
+    },
+    {
       "unique-id": "prediction-service",
       "node-type": "service",
       "name": "Prediction service",
@@ -126,6 +132,50 @@
                 "oscal-control-id": "ac-3",
                 "allowed-identities": [
                   "gateway-role"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "seeder-writes-accounts",
+      "description": "Loads the demo accounts",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "accounts-seeder"
+          },
+          "destination": {
+            "node": "accounts-store"
+          }
+        }
+      },
+      "protocol": "TLS",
+      "controls": {
+        "sc-8": {
+          "description": "Transmission confidentiality and integrity",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/sc-8.requirement.json",
+              "config": {
+                "oscal-control-id": "sc-8",
+                "min-tls-version": "1.3",
+                "force-tls": true
+              }
+            }
+          ]
+        },
+        "ac-3": {
+          "description": "Access enforcement",
+          "requirements": [
+            {
+              "requirement-url": "https://policy.lab.example/calm/ac-3.requirement.json",
+              "config": {
+                "oscal-control-id": "ac-3",
+                "allowed-identities": [
+                  "accounts-seeder"
                 ]
               }
             }

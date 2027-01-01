@@ -144,7 +144,8 @@ def up_native(secret):
                 extra[k] = v.replace("http://prediction:8082", URL["prediction"]).replace("http://sharing:8083", URL["sharing"])
             if name in listen:
                 extra["LISTEN"] = "127.0.0.1:%d" % PORT[listen[name]]
-            procs[name] = (argv[name], extra)
+            if name in argv:
+                procs[name] = (argv[name], extra)
     pids = {}
     for name, (argv, extra) in procs.items():
         e = dict(os.environ, **secret, **{k: str(v) for k, v in extra.items()})

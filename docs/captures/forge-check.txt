@@ -1,6 +1,7 @@
 
 Forgejo check (http://localhost:3000)
   PASS gateway     #1  E10: Show where each trip started          gate: failure  proof:P7
+  PASS gateway     #2  E17: Make the trip facts mount writable to gate: failure  deployment
   PASS policy      #1  Policy: allow a point to be counted twice  gate: success  
   PASS prediction  #1  E1: Prediction reads the raw points store  gate: failure  calm
   PASS prediction  #2  E12: Reward highway driving in the risk sc gate: failure  proof:P4

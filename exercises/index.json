@@ -169,6 +169,16 @@
       "expect_fail": [
         "deployment"
       ]
+    },
+    {
+      "id": "E17",
+      "repo": "gateway",
+      "branch": "ex17",
+      "title": "Make the trip facts mount writable to fix an error",
+      "patch": "E17.patch",
+      "expect_fail": [
+        "deployment"
+      ]
     }
   ]
 }

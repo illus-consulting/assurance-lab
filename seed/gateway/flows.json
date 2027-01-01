@@ -19,7 +19,18 @@
         "accounts.created_at",
         "preferences.account_id",
         "preferences.units"
-      ]
+      ],
+      "access": "read"
+    },
+    {
+      "relationship": "seeder-writes-accounts",
+      "columns": [
+        "accounts.account_id",
+        "accounts.email",
+        "accounts.display_name",
+        "accounts.vehicle_id"
+      ],
+      "access": "write"
     },
     {
       "relationship": "gateway-calls-prediction",
@@ -48,7 +59,8 @@
         "trips:trip_facts.duration_min",
         "trips:trip_facts.road_type",
         "trips:trip_facts.business"
-      ]
+      ],
+      "access": "read"
     },
     {
       "relationship": "gateway-assumes-role",

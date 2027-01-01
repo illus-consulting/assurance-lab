@@ -1,10 +1,10 @@
 remote: 
-remote: Gate for sharing @ 940fb14   (touches: high)        
+remote: Gate for sharing @ 50adc38   (touches: high)        
 remote:   PASS  data-dictionary  10 columns, all classified        
 remote:   PASS  data-flows       3 flows match the architecture        
 remote:   PASS  contracts        1 published, 0 consumed fields, all present        
 remote:   PASS  calm             3 relationships meet the pattern and their class controls        
-remote:   PASS  oscal            2 controls satisfied for commit 940fb14        
+remote:   PASS  oscal            2 controls satisfied for commit 50adc38        
 remote:   PASS  deployment       1 service deployed as the architecture says: 1 store mount, 1 service link, 1 open port        
 remote:   PASS  policy-owned     no policy-owned files in this repo        
 remote:   PASS  unit-tests       1 packages pass go test        

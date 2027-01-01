@@ -1,0 +1,18 @@
+remote: 
+remote: Gate for gateway @ 3c8ba99   (touches: high)        
+remote:   PASS  data-dictionary  7 columns, all classified        
+remote:   PASS  data-flows       7 flows match the architecture        
+remote:   PASS  contracts        0 published, 12 consumed fields, all present        
+remote:   PASS  calm             7 relationships meet the pattern and their class controls        
+remote:   PASS  oscal            2 controls satisfied for commit 3c8ba99        
+remote:   FAIL  deployment       Web gateway is given the trip facts store read-write, and flows.json says it only reads it        
+remote:   PASS  policy-owned     no policy-owned files in this repo        
+remote:   PASS  unit-tests       1 packages pass go test        
+remote:   PASS  proof:P6         Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved        
+remote:   PASS  proof:P7         Every GraphQL field carries its source column's class. 2 theorems proved        
+remote: Result: REJECTED (1 failed)        
+remote: 
+remote: Push refused. Logs: ~/assurance-lab/.lab/last/gateway        
+To ~/assurance-lab/.lab/remotes/gateway.git
+ ! [remote rejected] ex17 -> ex17 (pre-receive hook declined)
+error: failed to push some refs to '~/assurance-lab/.lab/remotes/gateway.git'

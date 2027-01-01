@@ -43,6 +43,16 @@ def rel(rid, src, dst, desc, cols, ids=None):
     return {"id": rid, "src": src, "dst": dst, "desc": desc, "cols": cols, "ids": ids}
 
 
+# Whether a service reads or writes each store it is connected to. The deployment check holds mounts to this.
+ACCESS = {"ingest-enqueues-points": "write", "queue-triggers-processor": "write", "processor-writes-raw": "write", "processor-writes-facts": "write",
+          "prediction-reads-facts": "read", "prediction-reads-vehicles": "write", "fetcher-writes-recalls": "write", "sharing-reads-history": "write",
+          "gateway-reads-accounts": "read", "gateway-reads-facts": "read", "seeder-writes-accounts": "write"}
+
+
+def flow(rid, cols):
+    return dict({"relationship": rid, "columns": cols}, **({"access": ACCESS[rid]} if rid in ACCESS else {}))
+
+
 def col(name, typ, cls, **kw):
     return dict(name=name, type=typ, cls=cls, **kw)
 
@@ -162,6 +172,7 @@ MODEL = {
                   ("web-gateway", "service", "Web gateway", "Internet-facing web app and GraphQL API"),
                   ("gateway-role", "workload-identity", "Gateway role", "The identity the gateway runs as"),
                   ("accounts-store", "database", "Accounts store", "Driver accounts and preferences"),
+                  ("accounts-seeder", "scheduled-job", "Accounts seeder", "Loads the demo accounts. Lab only"),
                   ("prediction-service", "service", "Prediction service", "Owned by the prediction repo"),
                   ("sharing-function", "function", "Sharing function", "Owned by the sharing repo"),
                   ("trip-facts-store", "database", "Trip facts store", "Owned by the trips repo")],
@@ -170,6 +181,8 @@ MODEL = {
                  rel("gateway-reads-accounts", "web-gateway", "accounts-store", "Reads accounts and preferences",
                      ["accounts.account_id", "accounts.email", "accounts.display_name", "accounts.vehicle_id", "accounts.created_at",
                       "preferences.account_id", "preferences.units"], ["gateway-role"]),
+                 rel("seeder-writes-accounts", "accounts-seeder", "accounts-store", "Loads the demo accounts",
+                     ["accounts.account_id", "accounts.email", "accounts.display_name", "accounts.vehicle_id"], ["accounts-seeder"]),
                  rel("gateway-calls-prediction", "web-gateway", "prediction-service", "Asks for risk scores",
                      ["prediction:risk_scores.vehicle_id", "prediction:risk_scores.component", "prediction:risk_scores.risk"]),
                  rel("gateway-calls-sharing", "web-gateway", "sharing-function", "Creates share links",
@@ -299,7 +312,7 @@ def build_service(name, m):
     d = SEED / name
     build_contracts(name, m)
     dump(d / "architecture.calm.json", architecture(m))
-    dump(d / "flows.json", {"flows": [{"relationship": r["id"], "columns": r["cols"]} for r in m["rels"]],
+    dump(d / "flows.json", {"flows": [flow(r["id"], r["cols"]) for r in m["rels"]],
                             "derivations": m["derivations"], "logs": m["logs"]})
     dump(d / "deploy" / "deployment.json", deployment(m))
     dump(d / "data-classification.json", {"%s.%s" % (t, c["name"]): c["cls"] for t, _, cols in m["tables"] for c in cols})
@@ -415,7 +428,7 @@ def add_raw_read(d, rid, src, controls, identities=None):
                                    "relationship-type": {"connects": {"source": {"node": src}, "destination": {"node": "raw-points-store"}}},
                                    "protocol": "TLS", **({"controls": controls} if controls else {})})
     jedit(d / "architecture.calm.json", arch)
-    jedit(d / "flows.json", lambda f: f["flows"].append({"relationship": rid, "columns": ["trips:gps_points.lat", "trips:gps_points.lon", "trips:gps_points.recorded_at"]}))
+    jedit(d / "flows.json", lambda f: f["flows"].append({"relationship": rid, "columns": ["trips:gps_points.lat", "trips:gps_points.lon", "trips:gps_points.recorded_at"], "access": "read"}))
     def dep(x):
         x["connections"][rid] = {"tls": {"min_version": "1.3", "forced": True}}
         if identities:
@@ -525,12 +538,19 @@ def e7b(d):
                                    "relationship-type": {"connects": {"source": {"node": "sharing-function"}, "destination": {"node": "trip-facts-store"}}},
                                    "protocol": "TLS", "controls": {"sc-8": sc8()}})
     jedit(d / "architecture.calm.json", arch)
-    jedit(d / "flows.json", lambda f: f["flows"].append({"relationship": "sharing-reads-facts", "columns": ["trips:trip_facts.distance_km", "trips:trip_facts.duration_min"]}))
+    jedit(d / "flows.json", lambda f: f["flows"].append({"relationship": "sharing-reads-facts", "columns": ["trips:trip_facts.distance_km", "trips:trip_facts.duration_min"], "access": "read"}))
     jedit(d / "deploy" / "deployment.json", lambda x: x["connections"].update({"sharing-reads-facts": {"tls": {"min_version": "1.3", "forced": True}}}))
     jedit(d / "consumes.json", lambda x: x.update({"trips:trip-facts": ["distance_km", "duration_min"]}))
     mount(d, "sharing", "facts", "FACTS_DIR")
     edit(d / "lean" / "Sharing.lean", "  | .mechanic, .tripSummary => false", "  | .mechanic, .tripSummary => true")
     edit(d / "access" / "access.go", "\tcase TripSummary:\n\t\treturn false", "\tcase TripSummary:\n\t\treturn true")
+
+
+def e17(d):
+    def change(x):
+        svc = x["services"]["gateway"]
+        svc["volumes"] = [v.replace("facts:/data/facts:ro", "facts:/data/facts") for v in svc["volumes"]]
+    jedit(d / "deploy" / "compose.json", change)
 
 
 def e16(d):
@@ -555,6 +575,7 @@ EXERCISES = [
     ("E14", "trips", "ex14", "The same deletion change, code only", e13_code, ["trace:P5"]),
     ("E15", "sharing", "ex15", "Let mechanics see the trip summary, code only", e15, ["model:P2"]),
     ("E16", "prediction", "ex16", "Mount the raw points store to debug road types", e16, ["deployment"]),
+    ("E17", "gateway", "ex17", "Make the trip facts mount writable to fix an error", e17, ["deployment"]),
 ]
 
 

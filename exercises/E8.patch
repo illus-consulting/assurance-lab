@@ -54,10 +54,10 @@ index f97ccca..202c0c1 100644
    road_type TEXT,
    climate_zone TEXT,
 diff --git a/a/flows.json b/b/flows.json
-index 6f264e8..9c5439f 100644
+index 0d861ff..5e0dc74 100644
 --- a/a/flows.json
 +++ b/b/flows.json
-@@ -45,7 +45,7 @@
+@@ -48,7 +48,7 @@
        "columns": [
          "trip_facts.trip_id",
          "trip_facts.driver_id",
@@ -66,7 +66,7 @@ index 6f264e8..9c5439f 100644
          "trip_facts.duration_min",
          "trip_facts.road_type",
          "trip_facts.climate_zone",
-@@ -60,7 +60,7 @@
+@@ -64,7 +64,7 @@
    ],
    "derivations": [
      {

@@ -464,6 +464,26 @@ The `deployment` check reads what would actually run and refuses access the arch
 
 **Fix.** `git checkout ex16 && git checkout main -- deploy`, commit and push.
 
+### E17. A writable mount to fix an error
+
+A developer hits a permissions error in the gateway and removes `:ro` from its trip facts mount. One word changes in `deploy/compose.json`.
+
+```
+cd work/gateway
+git push origin ex17
+```
+
+```
+  FAIL  deployment       Web gateway is given the trip facts store read-write, and flows.json says it only reads it
+```
+
+Each flow to a store says whether the service reads or writes it, as `"access"` in `flows.json`. The deployment must match: a reader gets a read-only mount, and a writer gets a writable one.
+The gateway is the internet-facing service. With a writable mount, a flaw in it could change every driver's mileage. With a read-only mount it cannot.
+
+![The push of ex17 refused by the deployment check](docs/img/term-push-e17.png)
+
+**Fix.** `git checkout ex17 && git checkout main -- deploy`, commit and push.
+
 ## 5. Run the app
 
 The four services are real programs. This step builds them from whatever is checked out under `work/` and runs them:
@@ -482,7 +502,7 @@ Open `http://localhost:8080` and sign in as a demo driver. Then:
 ![Signing in, driving a trip, sending it again and creating a share link](docs/img/app-drive.gif)
 
 Each repo says how its own services are deployed in `deploy/compose.json`. `make app-up` merges the four files into `.lab/app/compose.json` and runs it.
-Only the function runtime is given the raw points store. The prediction service has no open port. The gateway gets trip facts read-only.
+Only the function runtime is given the raw points store. The prediction service has no open port. The gateway gets trip facts and accounts read-only; a small seeder job loads the demo accounts.
 The gate's `deployment` check holds each of those files to the architecture: a service may be given only the stores, peers and open ports its CALM file declares.
 
 ```
@@ -579,6 +599,7 @@ Mark which checks rejected each change. The answers are at the end.
 | E14 Deletion code changed, model not | | | | | | | | | | | |
 | E15 Mechanics see the trip summary | | | | | | | | | | | |
 | E16 Raw store mounted for debugging | | | | | | | | | | | |
+| E17 Read-only mount made writable | | | | | | | | | | | |
 
 Then answer three questions:
 
@@ -593,7 +614,7 @@ Then answer three questions:
 - **TLC checks a finite model.** P1 and P5 hold for two points. That is strong evidence, not a proof for every size.
 - **A proof is about its statement.** P4 shows the risk score is well-behaved. It says nothing about whether the prediction is accurate.
 - **Flows are declared.** The gate trusts `flows.json`. The nightly run limits the damage of a missing flow, but does not find it.
-- **The app is a stand-in for a deployment.** Stores are folders of JSON files, the queue is a folder, and sign-in has no passwords. The `deployment` check covers stores, networks and open ports. TLS and identities are still declared by hand in `deploy/deployment.json`, because the lab's services share folders and speak plain HTTP. Outside systems, such as the recall source, are not checked.
+- **The app is a stand-in for a deployment.** Stores are folders of JSON files, the queue is a folder, and sign-in has no passwords. The `deployment` check covers stores, read or write access, networks and open ports. TLS and identities are still declared by hand in `deploy/deployment.json`, because the lab's services share folders and speak plain HTTP. Outside systems, such as the recall source, are not checked.
 - **Local hooks can be edited.** The remotes are on your disk. The Forgejo chapter (`FORGE.md`) shows a git server that holds the rules out of reach.
 - **Approval is a stand-in.** The `Approved-by` line is typed text. The Forgejo chapter uses a required reviewer.
 
@@ -617,3 +638,4 @@ Then answer three questions:
 | E14 | Trace |
 | E15 | Model |
 | E16 | Deployment |
+| E17 | Deployment |

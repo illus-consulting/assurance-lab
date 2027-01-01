@@ -1,6 +1,6 @@
 # Assurance lab. Run make help for the list.
 PY ?= python3
-.PHONY: help images setup reset gate selftest doctor native-tools forge-up forge-check forge-down app-up app-check app-down app-logs guide
+.PHONY: help images setup reset gate selftest doctor native-tools forge-up forge-check forge-down forge-shots app-up app-check app-down app-logs guide
 
 help:
 	@echo "make images            build the five check images (once, needs Docker)"
@@ -63,6 +63,9 @@ forge-up:
 
 forge-check:
 	@$(PY) gate/forge.py check
+
+forge-shots:
+	@$(PY) gate/forge.py shots
 
 forge-down:
 	@$(PY) gate/forge.py down

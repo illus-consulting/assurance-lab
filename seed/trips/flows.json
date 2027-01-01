@@ -18,7 +18,8 @@
         "gps_points.lat",
         "gps_points.lon",
         "gps_points.recorded_at"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "queue-triggers-processor",
@@ -28,7 +29,8 @@
         "gps_points.lat",
         "gps_points.lon",
         "gps_points.recorded_at"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "processor-writes-raw",
@@ -38,7 +40,8 @@
         "gps_points.lat",
         "gps_points.lon",
         "gps_points.recorded_at"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "processor-writes-facts",
@@ -51,7 +54,8 @@
         "trip_facts.climate_zone",
         "trip_facts.start_cell",
         "trip_facts.business"
-      ]
+      ],
+      "access": "write"
     },
     {
       "relationship": "processor-assumes-role",

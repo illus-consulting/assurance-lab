@@ -136,10 +136,10 @@ index 5281c75..f353b66 100644
    }
  }
 diff --git a/a/flows.json b/b/flows.json
-index 8a3c3a5..8c4c888 100644
+index a3bc37c..692e651 100644
 --- a/a/flows.json
 +++ b/b/flows.json
-@@ -27,6 +27,13 @@
+@@ -28,6 +28,14 @@
      {
        "relationship": "sharing-assumes-role",
        "columns": []
@@ -149,7 +149,8 @@ index 8a3c3a5..8c4c888 100644
 +      "columns": [
 +        "trips:trip_facts.distance_km",
 +        "trips:trip_facts.duration_min"
-+      ]
++      ],
++      "access": "read"
      }
    ],
    "derivations": [],

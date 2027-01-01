@@ -1,4 +1,4 @@
-Set up 5 repos in ~/assurance-lab/.lab/selftest/work with 17 exercise branches. Runner: docker
+Set up 5 repos in ~/assurance-lab/.lab/selftest/work with 18 exercise branches. Runner: docker
 
 Self-test (docker runner)
   PASS main of trips, every proof               rejected by: nothing                
@@ -22,5 +22,6 @@ Self-test (docker runner)
   PASS E14 push of ex14 to trips                rejected by: trace:P5               
   PASS E15 push of ex15 to sharing              rejected by: model:P2               
   PASS E16 push of ex16 to prediction           rejected by: deployment             
+  PASS E17 push of ex17 to gateway              rejected by: deployment             
 Self-test passed
 
