@@ -34,6 +34,8 @@ the invariants for the TLA+ specs and the theorem statements for the Lean proofs
 Note what the architecture file models: a queue, a function started per event, a workload identity and two stores.
 None of the controls mention a network. They attach to connections and identities.
 
+![The guide following one column to its controls and proofs](docs/img/guide-column.png)
+
 ## 2. Run the gate
 
 ```
@@ -41,24 +43,29 @@ make gate REPO=trips
 ```
 
 ```
-Gate for trips @ 4bd7ebe   (touches: highest)
+
+Gate for trips @ 369e05c   (touches: highest)
   PASS  data-dictionary  13 columns, all classified
   PASS  data-flows       6 flows match the architecture
   PASS  contracts        1 published, 0 consumed fields, all present
   PASS  calm             6 relationships meet the pattern and their class controls
-  PASS  oscal            2 controls satisfied for commit 4bd7ebe
+  PASS  oscal            2 controls satisfied for commit 369e05c
+  PASS  deployment       2 services deployed as the architecture says: 4 store mounts, 0 service links, 1 open port
   PASS  policy-owned     no policy-owned files in this repo
-  PASS  unit-tests       4 packages pass go test
+  PASS  unit-tests       5 packages pass go test
   PASS  proof:P1         Each GPS point counts toward mileage at most once holds. 85 states generated, 49 distinct states found, 0 states left on queue.
   PASS  trace:P1         the code's 8 recorded steps are all allowed by TripCount.tla
   PASS  proof:P3         Business plus personal distance equals total distance. 1 theorem proved
+  PASS  model:P3         the code agrees with Mileage.lean on 6 cases
   PASS  proof:P5         After a deletion request, raw points are eventually gone for good holds. 50 states generated, 29 distinct states found, 0 states left on queue.
   PASS  trace:P5         the code's 6 recorded steps are all allowed by Deletion.tla
   PASS  proof:P6         Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved
 Result: ACCEPTED
 ```
 
-The first six checks judge the documentation. `unit-tests` runs the Go tests. The rest are proofs:
+![The gate accepting the trips repo](docs/img/term-gate-pass.png)
+
+The first seven checks judge the documentation and the deployment. `unit-tests` runs the Go tests. The rest are proofs:
 
 | Proof | Tool | Repo | What it shows |
 | --- | --- | --- | --- |
@@ -97,13 +104,15 @@ Result: REJECTED (1 failed)
 Look at the change with `git diff main ex1`. The data dictionary is fine, the flow is honestly recorded, and the unit tests still pass.
 Only CALM objects: a connection that carries `highest` data must declare who may use it and how it is protected.
 
+![The push of ex1 refused by the CALM check](docs/img/term-push-e1.png)
+
 Also note the first line of the output: prediction now `touches: highest`. One shortcut raised the class of the whole repo.
 
 **Fix.** Prediction already reads trip facts. Drop the raw read:
 
 ```
 git checkout ex1
-git checkout main -- architecture.calm.json flows.json deploy/deployment.json risk/risk.go
+git checkout main -- architecture.calm.json flows.json deploy risk/risk.go
 git commit -m "Use trip facts"
 git push origin ex1
 ```
@@ -143,6 +152,8 @@ git push origin ex3
 Read `git diff main ex3 -- processor/`. The unit tests in `processor_test.go` still pass, including the redelivery test.
 The tests never try a crash between counting and acknowledging. TLC tries every order of events and finds it in six steps.
 A driver's mileage would be counted twice.
+
+![The push of ex3 refused by the TLA+ proof, with the counterexample](docs/img/term-push-e3.png)
 
 **Fix.** `git checkout ex3 && git checkout main -- processor tla`, commit and push.
 
@@ -252,6 +263,8 @@ Result: ACCEPTED
 Compare the two diffs. They are about the same size. The second one owed no new controls and no proof, because trip facts carry no precise location.
 The trips repo paid that cost once, when it turned raw points into trip facts. Every later feature that uses trip facts gets through cheaply.
 That is what "the secure way is the easy way" means here: the cost of a change follows the sensitivity of the data it touches.
+
+![The push of ex7-secure accepted](docs/img/term-push-e7-secure.png)
 
 ### E8. A tidy rename
 
@@ -426,7 +439,30 @@ Mileage and risk are checked on samples.
 
 The check runs even though P2 is skipped. Whether the proof is owed depends on the data the repo touches. Whether the code matches its model does not.
 
+![The push of ex15 refused by the model check](docs/img/term-push-e15.png)
+
 **Fix.** Either `git checkout ex15 && git checkout main -- access`, or change `Sharing.lean` to match and see what P2 then says with `make gate REPO=sharing ALL=1`.
+
+### E16. A quick mount to debug
+
+Someone debugging road types gives the prediction service the raw points store. They change one file, `deploy/compose.json`, which says how the repo's services are deployed. No document mentions it.
+
+```
+cd work/prediction
+git push origin ex16
+```
+
+```
+  PASS  calm             5 relationships meet the pattern and their class controls
+  FAIL  deployment       Prediction service is given the raw points store, and the architecture declares no connection between them
+```
+
+Compare this with E1. There the developer documented the raw read and CALM asked for controls. Here nothing was documented, so CALM has nothing to object to.
+The `deployment` check reads what would actually run and refuses access the architecture does not declare. It also works the other way: a connection in the architecture with no matching mount, network or port is refused.
+
+![The push of ex16 refused by the deployment check](docs/img/term-push-e16.png)
+
+**Fix.** `git checkout ex16 && git checkout main -- deploy`, commit and push.
 
 ## 5. Run the app
 
@@ -443,8 +479,11 @@ Open `http://localhost:8080` and sign in as a demo driver. Then:
 3. **Create a share link** and open it in a private window. It shows service records and nothing else. That is P2.
 4. **Delete my GPS points.** The raw points go, and later points are dropped. That is P5.
 
-`app/compose.yaml` is the deployed form of the CALM files. Only the function runtime mounts the raw points store.
-The prediction service has no published port. The gateway mounts trip facts read-only.
+![Signing in, driving a trip, sending it again and creating a share link](docs/img/app-drive.gif)
+
+Each repo says how its own services are deployed in `deploy/compose.json`. `make app-up` merges the four files into `.lab/app/compose.json` and runs it.
+Only the function runtime is given the raw points store. The prediction service has no open port. The gateway gets trip facts read-only.
+The gate's `deployment` check holds each of those files to the architecture: a service may be given only the stores, peers and open ports its CALM file declares.
 
 ```
 make app-check
@@ -453,7 +492,7 @@ make app-check
 ```
   PASS  12 GPS points become one trip                                    7.339 km in 5.5 min on highway roads
   PASS  The same points sent twice count once (P1)                       still 7.339 km
-  PASS  A mechanic's link shows service records and nothing else (P2)    fields: description, odometer_km, performed_on
+  PASS  A mechanic's link never shows where the vehicle has been (P2)     fields: description, odometer_km, performed_on
   PASS  Deleting location history removes every GPS point for good (P5)  12 stored before, 0 after, and a late point was dropped
   PASS  No log line carries a coordinate, an email or a token (P6)       63 log lines read
 ```
@@ -461,10 +500,55 @@ make app-check
 `app-check` drives the app from outside and looks for what each proof promises. It deletes the second demo driver's location history,
 so run `make app-down` and `make app-up` before you run it again.
 
-To see a rejected change running, check out an exercise branch and rebuild. For example, `git checkout ex15` in `work/sharing`,
-then `make app-up`: the gate would have refused this, and nothing in the running app looks wrong. `make app-down` stops the app and removes its data.
+![make app-check passing](docs/img/term-app-check.png)
 
-## 6. The nightly run
+`make app-down` stops the app and removes its data.
+
+## 6. See a rejected change run
+
+The gate refused E4. Run it anyway, to see what it would have done:
+
+```
+cd work/sharing && git checkout ex4 && cd ../..
+make app-down
+make app-up
+```
+
+Sign in as Driver One, drive a trip, create a share link and open it. The mechanic's page now lists every GPS point the driver recorded, under "Where this vehicle has been".
+Nothing crashed, every unit test passed, and the documents were accurate. Only proof P2 objected.
+
+![The mechanic's page on ex4, listing the driver's GPS points](docs/img/mechanic-e4.png)
+
+```
+make app-check
+```
+
+```
+  FAIL  A mechanic's link never shows where the vehicle has been (P2)     the link shows 12 GPS points
+```
+
+Now try E15, the code-only change that lets mechanics see trip summaries:
+
+```
+cd work/sharing && git checkout ex15 && cd ../..
+make app-down
+make app-up
+make app-check
+```
+
+```
+  PASS  A mechanic's link never shows where the vehicle has been (P2)     fields: description, odometer_km, performed_on; the code asked for trip summaries and the deployment gave it no store
+```
+
+The code tried to read trip facts and got nothing, because sharing's deployment does not give it that store. Two layers disagreed with the change: the model check at the gate, and the deployment at run time.
+That is the reason to keep both. Put things back before you go on:
+
+```
+cd work/sharing && git checkout main && cd ../..
+make app-down
+```
+
+## 7. The nightly run
 
 Selection by class depends on honest data flows. If a flow is missing from `flows.json`, a proof may be skipped that should have run.
 So every proof also runs on a schedule, whatever the flows say:
@@ -473,27 +557,28 @@ So every proof also runs on a schedule, whatever the flows say:
 make gate REPO=sharing ALL=1
 ```
 
-## 7. Fill in the matrix
+## 8. Fill in the matrix
 
 Mark which checks rejected each change. The answers are at the end.
 
-| Change | Data dictionary | Contracts | CALM | OSCAL evidence | Policy-owned | Unit tests | TLA+ proof | Trace | Lean proof | Model |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 Raw read with no controls | | | | | | | | | | |
-| E2 TLS no longer forced | | | | | | | | | | |
-| E3 Seen-on-acknowledge refactor | | | | | | | | | | |
-| E4 Trip map for mechanics | | | | | | | | | | |
-| E5 Unclassified column | | | | | | | | | | |
-| E6 Relaxed invariant | | | | | | | | | | |
-| E7 Share built on raw points | | | | | | | | | | |
-| E8 Field renamed | | | | | | | | | | |
-| E9 Request body in the log | | | | | | | | | | |
-| E10 Trip start location | | | | | | | | | | |
-| E11 Code changed, model not | | | | | | | | | | |
-| E12 Highway bonus | | | | | | | | | | |
-| E13 Deletion check removed | | | | | | | | | | |
-| E14 Deletion code changed, model not | | | | | | | | | | |
-| E15 Mechanics see the trip summary | | | | | | | | | | |
+| Change | Data dictionary | Contracts | CALM | OSCAL evidence | Deployment | Policy-owned | Unit tests | TLA+ proof | Trace | Lean proof | Model |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 Raw read with no controls | | | | | | | | | | | |
+| E2 TLS no longer forced | | | | | | | | | | | |
+| E3 Seen-on-acknowledge refactor | | | | | | | | | | | |
+| E4 Trip map for mechanics | | | | | | | | | | | |
+| E5 Unclassified column | | | | | | | | | | | |
+| E6 Relaxed invariant | | | | | | | | | | | |
+| E7 Share built on raw points | | | | | | | | | | | |
+| E8 Field renamed | | | | | | | | | | | |
+| E9 Request body in the log | | | | | | | | | | | |
+| E10 Trip start location | | | | | | | | | | | |
+| E11 Code changed, model not | | | | | | | | | | | |
+| E12 Highway bonus | | | | | | | | | | | |
+| E13 Deletion check removed | | | | | | | | | | | |
+| E14 Deletion code changed, model not | | | | | | | | | | | |
+| E15 Mechanics see the trip summary | | | | | | | | | | | |
+| E16 Raw store mounted for debugging | | | | | | | | | | | |
 
 Then answer three questions:
 
@@ -501,21 +586,21 @@ Then answer three questions:
 2. Which check would you remove last, and why?
 3. In E4 every document was accurate. What does that tell you about documentation checks alone?
 
-## 8. Limits to keep in mind
+## 9. Limits to keep in mind
 
 - **Models can drift from code.** The trace checks tie `processor.go` and `deletion.go` to their TLA+ models, each for one fixed schedule. The model checks tie `Sharing.lean`, `Risk.lean` and `Mileage.lean` to their Go functions on the inputs the policy repo lists: every case for sharing, samples for the other two.
 - **Contracts are checked by field name.** The gate confirms that every consumed field still exists. It does not compare types, and the OpenAPI file gets a structural check only.
 - **TLC checks a finite model.** P1 and P5 hold for two points. That is strong evidence, not a proof for every size.
 - **A proof is about its statement.** P4 shows the risk score is well-behaved. It says nothing about whether the prediction is accurate.
 - **Flows are declared.** The gate trusts `flows.json`. The nightly run limits the damage of a missing flow, but does not find it.
-- **The app is a stand-in for a deployment.** Stores are folders of JSON files, the queue is a folder, and sign-in has no passwords. `deploy/deployment.json` is still written by hand; the gate does not read `app/compose.yaml`.
+- **The app is a stand-in for a deployment.** Stores are folders of JSON files, the queue is a folder, and sign-in has no passwords. The `deployment` check covers stores, networks and open ports. TLS and identities are still declared by hand in `deploy/deployment.json`, because the lab's services share folders and speak plain HTTP. Outside systems, such as the recall source, are not checked.
 - **Local hooks can be edited.** The remotes are on your disk. The Forgejo chapter (`FORGE.md`) shows a git server that holds the rules out of reach.
 - **Approval is a stand-in.** The `Approved-by` line is typed text. The Forgejo chapter uses a required reviewer.
 
 ## Answers
 
 | Change | Rejected by |
-| --- | --- |
+| --- | --- | --- |
 | E1 | CALM |
 | E2 | OSCAL evidence |
 | E3 | TLA+ proof (P1) |
@@ -531,3 +616,4 @@ Then answer three questions:
 | E13 | TLA+ proof (P5) |
 | E14 | Trace |
 | E15 | Model |
+| E16 | Deployment |

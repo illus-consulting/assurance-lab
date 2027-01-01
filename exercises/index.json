@@ -159,6 +159,16 @@
       "expect_fail": [
         "model:P2"
       ]
+    },
+    {
+      "id": "E16",
+      "repo": "prediction",
+      "branch": "ex16",
+      "title": "Mount the raw points store to debug road types",
+      "patch": "E16.patch",
+      "expect_fail": [
+        "deployment"
+      ]
     }
   ]
 }

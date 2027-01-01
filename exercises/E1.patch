@@ -37,6 +37,68 @@ index 16f45fe..9b25c0c 100644
      }
    ]
  }
+diff --git a/a/deploy/compose.json b/b/deploy/compose.json
+index 29789eb..5d365e9 100644
+--- a/a/deploy/compose.json
++++ b/b/deploy/compose.json
+@@ -1,18 +1,47 @@
+ {
+   "services": {
+     "prediction": {
+-      "labels": {"calm.node": "prediction-service"},
+-      "command": ["sh", "-c", "cp -n /srv/seed/vehicles.json /data/vehicles/; exec prediction"],
+-      "environment": {"VEHICLES_DIR": "/data/vehicles", "FACTS_DIR": "/data/facts"},
+-      "volumes": ["vehicles:/data/vehicles", "facts:/data/facts:ro"],
+-      "networks": ["gateway-prediction"],
+-      "depends_on": ["function-runtime"]
++      "labels": {
++        "calm.node": "prediction-service"
++      },
++      "command": [
++        "sh",
++        "-c",
++        "cp -n /srv/seed/vehicles.json /data/vehicles/; exec prediction"
++      ],
++      "environment": {
++        "VEHICLES_DIR": "/data/vehicles",
++        "FACTS_DIR": "/data/facts",
++        "RAW_DIR": "/data/raw"
++      },
++      "volumes": [
++        "vehicles:/data/vehicles",
++        "facts:/data/facts:ro",
++        "raw:/data/raw:ro"
++      ],
++      "networks": [
++        "gateway-prediction"
++      ],
++      "depends_on": [
++        "function-runtime"
++      ]
+     },
+     "recall-fetcher": {
+-      "labels": {"calm.node": "recall-fetcher"},
+-      "command": ["sh", "-c", "while true; do recall-fetcher; sleep 3600; done"],
+-      "environment": {"VEHICLES_DIR": "/data/vehicles", "RECALL_SOURCE": "/srv/seed/recall-source.json"},
+-      "volumes": ["vehicles:/data/vehicles"],
++      "labels": {
++        "calm.node": "recall-fetcher"
++      },
++      "command": [
++        "sh",
++        "-c",
++        "while true; do recall-fetcher; sleep 3600; done"
++      ],
++      "environment": {
++        "VEHICLES_DIR": "/data/vehicles",
++        "RECALL_SOURCE": "/srv/seed/recall-source.json"
++      },
++      "volumes": [
++        "vehicles:/data/vehicles"
++      ],
+       "network_mode": "none"
+     }
+   }
 diff --git a/a/deploy/deployment.json b/b/deploy/deployment.json
 index 597556f..ce3e431 100644
 --- a/a/deploy/deployment.json

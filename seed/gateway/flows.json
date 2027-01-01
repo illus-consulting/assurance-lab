@@ -34,6 +34,7 @@
       "columns": [
         "sharing:share_links.link_id",
         "sharing:share_links.vehicle_id",
+        "sharing:share_links.driver_id",
         "sharing:share_links.expires_at",
         "sharing:share_links.token"
       ]

@@ -1,0 +1,19 @@
+{
+  "services": {
+    "prediction": {
+      "labels": {"calm.node": "prediction-service"},
+      "command": ["sh", "-c", "cp -n /srv/seed/vehicles.json /data/vehicles/; exec prediction"],
+      "environment": {"VEHICLES_DIR": "/data/vehicles", "FACTS_DIR": "/data/facts"},
+      "volumes": ["vehicles:/data/vehicles", "facts:/data/facts:ro"],
+      "networks": ["gateway-prediction"],
+      "depends_on": ["function-runtime"]
+    },
+    "recall-fetcher": {
+      "labels": {"calm.node": "recall-fetcher"},
+      "command": ["sh", "-c", "while true; do recall-fetcher; sleep 3600; done"],
+      "environment": {"VEHICLES_DIR": "/data/vehicles", "RECALL_SOURCE": "/srv/seed/recall-source.json"},
+      "volumes": ["vehicles:/data/vehicles"],
+      "network_mode": "none"
+    }
+  }
+}

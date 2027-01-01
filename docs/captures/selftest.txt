@@ -1,0 +1,26 @@
+Set up 5 repos in ~/assurance-lab/.lab/selftest/work with 17 exercise branches. Runner: docker
+
+Self-test (docker runner)
+  PASS main of trips, every proof               rejected by: nothing                
+  PASS main of prediction, every proof          rejected by: nothing                
+  PASS main of sharing, every proof             rejected by: nothing                
+  PASS main of gateway, every proof             rejected by: nothing                
+  PASS E1 push of ex1 to prediction             rejected by: calm                   
+  PASS E2 push of ex2 to trips                  rejected by: oscal                  
+  PASS E3 push of ex3 to trips                  rejected by: proof:P1               
+  PASS E4 push of ex4 to sharing                rejected by: proof:P2               
+  PASS E5 push of ex5 to trips                  rejected by: data-dictionary        
+  PASS E6 push of ex6 to trips                  rejected by: policy-owned, proof:P1 
+  PASS E7a push of ex7-insecure to sharing      rejected by: calm, proof:P2         
+  PASS E7b push of ex7-secure to sharing        rejected by: nothing                
+  PASS E8 push of ex8 to trips                  rejected by: contracts              
+  PASS E9 push of ex9 to trips                  rejected by: proof:P6               
+  PASS E10 push of ex10 to gateway              rejected by: proof:P7               
+  PASS E11 push of ex11 to trips                rejected by: trace:P1               
+  PASS E12 push of ex12 to prediction           rejected by: proof:P4               
+  PASS E13 push of ex13 to trips                rejected by: proof:P5               
+  PASS E14 push of ex14 to trips                rejected by: trace:P5               
+  PASS E15 push of ex15 to sharing              rejected by: model:P2               
+  PASS E16 push of ex16 to prediction           rejected by: deployment             
+Self-test passed
+

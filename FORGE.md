@@ -12,6 +12,8 @@ make forge-up
 make forge-check
 ```
 
+![make forge-check judging every pull request](docs/img/term-forge-check.png)
+
 `make forge-up` starts Forgejo in Docker at http://localhost:3000 and sets up:
 
 - An organisation, `lab`, with the same five repos.

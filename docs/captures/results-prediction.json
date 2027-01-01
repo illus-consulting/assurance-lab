@@ -1,0 +1,79 @@
+[
+  {
+    "check": "data-dictionary",
+    "status": "pass",
+    "summary": "14 columns, all classified",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/data-dictionary.log"
+  },
+  {
+    "check": "data-flows",
+    "status": "pass",
+    "summary": "5 flows match the architecture",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "contracts",
+    "status": "pass",
+    "summary": "1 published, 4 consumed fields, all present",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "calm",
+    "status": "pass",
+    "summary": "5 relationships meet the pattern and their class controls",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/calm.log"
+  },
+  {
+    "check": "oscal",
+    "status": "pass",
+    "summary": "2 controls satisfied for commit c04a2d9",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/oscal.log"
+  },
+  {
+    "check": "deployment",
+    "status": "fail",
+    "summary": "Prediction service is given the raw points store, and the architecture declares no connection between them",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/deployment.log"
+  },
+  {
+    "check": "policy-owned",
+    "status": "pass",
+    "summary": "no policy-owned files in this repo",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "unit-tests",
+    "status": "pass",
+    "summary": "1 packages pass go test",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/unit-tests.log"
+  },
+  {
+    "check": "proof:P4",
+    "status": "pass",
+    "summary": "Failure risk stays within bounds and never falls as mileage rises. 2 theorems proved",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/proof-P4.log"
+  },
+  {
+    "check": "model:P4",
+    "status": "pass",
+    "summary": "the code agrees with Risk.lean on 160 cases",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/model-P4.log"
+  },
+  {
+    "check": "proof:P6",
+    "status": "pass",
+    "summary": "Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/push-prediction-2805/results/proof-P6.log"
+  }
+]

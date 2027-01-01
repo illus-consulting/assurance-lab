@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -22,7 +23,20 @@ type link struct {
 	LinkID    string `json:"link_id"`
 	Token     string `json:"token"`
 	VehicleID string `json:"vehicle_id"`
+	DriverID  string `json:"driver_id"`
 	ExpiresAt string `json:"expires_at"`
+}
+
+type trip struct {
+	DriverID    string  `json:"driver_id,omitempty"`
+	DistanceKm  float64 `json:"distance_km"`
+	DurationMin float64 `json:"duration_min"`
+}
+
+type location struct {
+	Lat        float64 `json:"lat"`
+	Lon        float64 `json:"lon"`
+	RecordedAt string  `json:"recorded_at"`
 }
 
 type record struct {
@@ -48,6 +62,7 @@ func main() {
 	http.HandleFunc("/links", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			VehicleID string `json:"vehicle_id"`
+			DriverID  string `json:"driver_id"`
 		}
 		if token == "" || r.Header.Get("X-Internal-Token") != token || json.NewDecoder(r.Body).Decode(&in) != nil || in.VehicleID == "" {
 			http.Error(w, "internal callers only", http.StatusUnauthorized)
@@ -59,7 +74,7 @@ func main() {
 		load(linksFile, &links)
 		secret := make([]byte, 16)
 		_, _ = rand.Read(secret)
-		l := link{LinkID: fmt.Sprintf("l-%03d", len(links)+1), Token: hex.EncodeToString(secret), VehicleID: in.VehicleID,
+		l := link{LinkID: fmt.Sprintf("l-%03d", len(links)+1), Token: hex.EncodeToString(secret), VehicleID: in.VehicleID, DriverID: in.DriverID,
 			ExpiresAt: time.Now().Add(7 * 24 * time.Hour).UTC().Format(time.RFC3339)}
 		data, _ := json.MarshalIndent(append(links, l), "", " ")
 		_ = os.WriteFile(linksFile, data, 0o600)
@@ -104,10 +119,37 @@ func main() {
 			}
 			rows = append(rows, out)
 		}
+		// Trip summaries and precise locations are shown only if access.CanRead allows them
+		// and the deployment gives this service the store. On main it allows neither.
+		out := map[string]interface{}{"vehicle_id": found.VehicleID, "service_records": rows}
+		var trips []trip
+		if access.CanRead(viewer, access.TripSummary) {
+			var all []trip
+			load(filepath.Join(os.Getenv("FACTS_DIR"), "trip_facts.json"), &all)
+			for _, t := range all {
+				if t.DriverID == found.DriverID && os.Getenv("FACTS_DIR") != "" {
+					trips = append(trips, trip{DistanceKm: t.DistanceKm, DurationMin: t.DurationMin})
+				}
+			}
+			out["trips"] = trips
+		}
+		var places []location
+		if access.CanRead(viewer, access.PreciseLocation) {
+			if raw := os.Getenv("RAW_DIR"); raw != "" && found.DriverID != "" && !strings.ContainsAny(found.DriverID, "/\\.") {
+				files, _ := filepath.Glob(filepath.Join(raw, found.DriverID, "points", "*.json"))
+				for _, f := range files {
+					var p location
+					load(f, &p)
+					places = append(places, p)
+				}
+			}
+			sort.Slice(places, func(i, j int) bool { return places[i].RecordedAt < places[j].RecordedAt })
+			out["locations"] = places
+		}
 		println(`{"event":"link-opened","link_id":"` + found.LinkID + `"}`)
 		if r.URL.Query().Get("format") == "json" {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{"vehicle_id": found.VehicleID, "service_records": rows})
+			json.NewEncoder(w).Encode(out)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -119,7 +161,24 @@ func main() {
 			}
 			fmt.Fprintf(w, "<tr><td>%s<td>%s<td>%s</tr>", html.EscapeString(x.PerformedOn), html.EscapeString(x.Description), km)
 		}
-		fmt.Fprint(w, "</table><p>Shared by the owner. This page shows service records only.</p>")
+		fmt.Fprint(w, "</table>")
+		if len(trips) > 0 {
+			fmt.Fprint(w, "<h2>Trips</h2><table cellpadding=8><tr><th align=left>Distance<th align=left>Minutes</tr>")
+			for _, t := range trips {
+				fmt.Fprintf(w, "<tr><td>%.2f km<td>%.1f</tr>", t.DistanceKm, t.DurationMin)
+			}
+			fmt.Fprint(w, "</table>")
+		}
+		if len(places) > 0 {
+			fmt.Fprint(w, "<h2 style='color:#a4262c'>Where this vehicle has been</h2><table cellpadding=8><tr><th align=left>Time<th align=left>Latitude<th align=left>Longitude</tr>")
+			for _, p := range places {
+				fmt.Fprintf(w, "<tr><td>%s<td>%.5f<td>%.5f</tr>", html.EscapeString(p.RecordedAt), p.Lat, p.Lon)
+			}
+			fmt.Fprint(w, "</table>")
+		}
+		if len(trips) == 0 && len(places) == 0 {
+			fmt.Fprint(w, "<p>Shared by the owner. This page shows service records only.</p>")
+		}
 	})
 	addr := ":8083"
 	if v := os.Getenv("LISTEN"); v != "" {

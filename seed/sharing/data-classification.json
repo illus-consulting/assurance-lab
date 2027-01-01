@@ -2,6 +2,7 @@
   "share_links.link_id": "low",
   "share_links.token": "high",
   "share_links.vehicle_id": "low",
+  "share_links.driver_id": "moderate",
   "share_links.expires_at": "low",
   "service_records.record_id": "low",
   "service_records.vehicle_id": "low",

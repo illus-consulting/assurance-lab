@@ -1,0 +1,12 @@
+{
+  "services": {
+    "sharing": {
+      "labels": {"calm.node": "sharing-function"},
+      "command": ["sh", "-c", "cp -n /srv/seed/service_records.json /data/history/; exec sharing"],
+      "environment": {"HISTORY_DIR": "/data/history", "PUBLIC_URL": "http://localhost:${LAB_SHARING_PORT:-8083}"},
+      "ports": ["127.0.0.1:${LAB_SHARING_PORT:-8083}:8083"],
+      "volumes": ["history:/data/history"],
+      "networks": ["sharing-edge", "gateway-sharing"]
+    }
+  }
+}

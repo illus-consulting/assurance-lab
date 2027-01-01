@@ -1,0 +1,23 @@
+remote: 
+remote: Gate for trips @ eb694e8   (touches: highest)        
+remote:   PASS  data-dictionary  13 columns, all classified        
+remote:   PASS  data-flows       6 flows match the architecture        
+remote:   PASS  contracts        1 published, 0 consumed fields, all present        
+remote:   PASS  calm             6 relationships meet the pattern and their class controls        
+remote:   PASS  oscal            2 controls satisfied for commit eb694e8        
+remote:   PASS  deployment       2 services deployed as the architecture says: 4 store mounts, 0 service links, 1 open port        
+remote:   PASS  policy-owned     no policy-owned files in this repo        
+remote:   PASS  unit-tests       5 packages pass go test        
+remote:   FAIL  proof:P1         Invariant CountedOnce is violated. Trace: Initial > Deliver > Count > CrashBeforeAck > Deliver > Count        
+remote:   PASS  trace:P1         the code's 8 recorded steps are all allowed by TripCount.tla        
+remote:   PASS  proof:P3         Business plus personal distance equals total distance. 1 theorem proved        
+remote:   PASS  model:P3         the code agrees with Mileage.lean on 6 cases        
+remote:   PASS  proof:P5         After a deletion request, raw points are eventually gone for good holds. 50 states generated, 29 distinct states found, 0 states left on queue.        
+remote:   PASS  trace:P5         the code's 6 recorded steps are all allowed by Deletion.tla        
+remote:   PASS  proof:P6         Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved        
+remote: Result: REJECTED (1 failed)        
+remote: 
+remote: Push refused. Logs: ~/assurance-lab/.lab/last/trips        
+To ~/assurance-lab/.lab/remotes/trips.git
+ ! [remote rejected] ex3 -> ex3 (pre-receive hook declined)
+error: failed to push some refs to '~/assurance-lab/.lab/remotes/trips.git'

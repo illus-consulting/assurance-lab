@@ -21,7 +21,7 @@ LAB = Path(__file__).resolve().parent.parent
 WORK = Path(os.environ.get("LAB_WORK", LAB / "work"))
 STATE = Path(os.environ.get("LAB_STATE", LAB / ".lab"))
 REPOS = ["trips", "prediction", "sharing", "gateway"]
-LABEL = {"data-dictionary": "Data dictionary", "data-flows": "Data flows", "contracts": "Contracts", "calm": "CALM", "oscal": "OSCAL evidence",
+LABEL = {"data-dictionary": "Data dictionary", "data-flows": "Data flows", "contracts": "Contracts", "calm": "CALM", "oscal": "OSCAL evidence", "deployment": "Deployment",
          "policy-owned": "Policy-owned", "unit-tests": "Unit tests", "tla": "TLA+ proof", "lean": "Lean proof", "trace": "Trace", "model": "Model"}
 
 
@@ -120,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
             body, kind = page(True).encode(), "text/html; charset=utf-8"
         elif self.path == "/api/state":
             body, kind = json.dumps(live_state()).encode(), "application/json"
+        elif re.fullmatch(r"/docs/img/[\w.-]+\.(png|gif)", self.path) and (LAB / self.path[1:]).is_file():
+            body, kind = (LAB / self.path[1:]).read_bytes(), "image/" + self.path.rsplit(".", 1)[1]
         else:
             self.send_error(404)
             return

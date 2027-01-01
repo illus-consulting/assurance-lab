@@ -1,0 +1,19 @@
+{
+  "services": {
+    "gateway": {
+      "labels": {"calm.node": "web-gateway"},
+      "command": ["sh", "-c", "cp -n /srv/seed/accounts.json /data/accounts/; exec gateway"],
+      "environment": {
+        "ACCOUNTS_DIR": "/data/accounts",
+        "FACTS_DIR": "/data/facts",
+        "PREDICTION_URL": "http://prediction:8082",
+        "SHARING_URL": "http://sharing:8083",
+        "INGEST_PUBLIC_URL": "http://localhost:${LAB_INGEST_PORT:-8081}"
+      },
+      "ports": ["127.0.0.1:${LAB_APP_PORT:-8080}:8080"],
+      "volumes": ["accounts:/data/accounts", "facts:/data/facts:ro"],
+      "networks": ["gateway-edge", "gateway-prediction", "gateway-sharing"],
+      "depends_on": ["function-runtime", "prediction", "sharing"]
+    }
+  }
+}

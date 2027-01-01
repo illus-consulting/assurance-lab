@@ -1,0 +1,4 @@
+Forgejo 17.0.5+gitea-1.22.0 is up at http://localhost:3000 with 5 repos and 18 open pull requests.
+Sign-in names and passwords: ~/assurance-lab/.lab/forge/credentials.txt
+Working clones: ~/assurance-lab/.lab/forge/work
+The gate is judging each pull request now. Run make forge-check to watch and verify (docker runner).

@@ -1,0 +1,12 @@
+{
+  "about": "Which volume in a service's deploy/compose.json is which store in the architecture. Policy-owned, so a repo cannot rename its way around the deployment check.",
+  "volumes": {
+    "queue": "ingest-queue",
+    "raw": "raw-points-store",
+    "facts": "trip-facts-store",
+    "vehicles": "vehicles-store",
+    "history": "service-history-store",
+    "accounts": "accounts-store"
+  },
+  "deployable": ["service", "function", "scheduled-job"]
+}

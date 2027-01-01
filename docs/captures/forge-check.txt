@@ -1,0 +1,24 @@
+
+Forgejo check (http://localhost:3000)
+  PASS gateway     #1  E10: Show where each trip started          gate: failure  proof:P7
+  PASS policy      #1  Policy: allow a point to be counted twice  gate: success  
+  PASS prediction  #1  E1: Prediction reads the raw points store  gate: failure  calm
+  PASS prediction  #2  E12: Reward highway driving in the risk sc gate: failure  proof:P4
+  PASS prediction  #3  E16: Mount the raw points store to debug r gate: failure  deployment
+  PASS sharing     #1  E4: Show the trip map on the mechanic shar gate: failure  proof:P2
+  PASS sharing     #2  E7a: Mechanic share with trip details, rea gate: failure  calm, proof:P2
+  PASS sharing     #3  E7b: Mechanic share with trip details, rea gate: success  
+  PASS sharing     #4  E15: Let mechanics see the trip summary, c gate: failure  model:P2
+  PASS trips       #1  E2: Deployment stops forcing TLS on the ra gate: failure  oscal
+  PASS trips       #2  E3: Refactor: mark a point as seen when it gate: failure  proof:P1
+  PASS trips       #3  E5: Add a home_place column                gate: failure  data-dictionary
+  PASS trips       #4  E6: Same refactor, with the invariant rela gate: failure  policy-owned, proof:P1
+  PASS trips       #5  E8: Rename distance_km to trip_km in trip  gate: failure  contracts
+  PASS trips       #6  E9: Log the request body while debugging i gate: failure  proof:P6
+  PASS trips       #7  E11: The seen-on-acknowledge refactor, cod gate: failure  trace:P1
+  PASS trips       #8  E13: Store points without checking for a d gate: failure  proof:P5
+  PASS trips       #9  E14: The same deletion change, code only   gate: failure  trace:P5
+  PASS merge of trips #9 (rejected by the gate) by dev: refused, not allowed to merge [reason: Not all required status checks successful]
+  PASS merge of policy #1 (accepted by the gate, not yet approved) by dev: refused, not allowed to merge [reason: Does not have enough approvals]
+Forgejo check passed
+

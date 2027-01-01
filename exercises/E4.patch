@@ -92,6 +92,47 @@ index 8c217b1..7916fd8 100644
      }
    ]
  }
+diff --git a/a/deploy/compose.json b/b/deploy/compose.json
+index 366e1e7..946fbc7 100644
+--- a/a/deploy/compose.json
++++ b/b/deploy/compose.json
+@@ -1,12 +1,30 @@
+ {
+   "services": {
+     "sharing": {
+-      "labels": {"calm.node": "sharing-function"},
+-      "command": ["sh", "-c", "cp -n /srv/seed/service_records.json /data/history/; exec sharing"],
+-      "environment": {"HISTORY_DIR": "/data/history", "PUBLIC_URL": "http://localhost:${LAB_SHARING_PORT:-8083}"},
+-      "ports": ["127.0.0.1:${LAB_SHARING_PORT:-8083}:8083"],
+-      "volumes": ["history:/data/history"],
+-      "networks": ["sharing-edge", "gateway-sharing"]
++      "labels": {
++        "calm.node": "sharing-function"
++      },
++      "command": [
++        "sh",
++        "-c",
++        "cp -n /srv/seed/service_records.json /data/history/; exec sharing"
++      ],
++      "environment": {
++        "HISTORY_DIR": "/data/history",
++        "PUBLIC_URL": "http://localhost:${LAB_SHARING_PORT:-8083}",
++        "RAW_DIR": "/data/raw"
++      },
++      "ports": [
++        "127.0.0.1:${LAB_SHARING_PORT:-8083}:8083"
++      ],
++      "volumes": [
++        "history:/data/history",
++        "raw:/data/raw:ro"
++      ],
++      "networks": [
++        "sharing-edge",
++        "gateway-sharing"
++      ]
+     }
+   }
+ }
 diff --git a/a/deploy/deployment.json b/b/deploy/deployment.json
 index 5281c75..0ac808c 100644
 --- a/a/deploy/deployment.json
@@ -113,10 +154,10 @@ index 5281c75..0ac808c 100644
    }
  }
 diff --git a/a/flows.json b/b/flows.json
-index dc20004..5504a84 100644
+index 8a3c3a5..595b722 100644
 --- a/a/flows.json
 +++ b/b/flows.json
-@@ -26,6 +26,14 @@
+@@ -27,6 +27,14 @@
      {
        "relationship": "sharing-assumes-role",
        "columns": []

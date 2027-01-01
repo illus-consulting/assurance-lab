@@ -137,7 +137,7 @@ MODEL = {
         "rels": [rel("mechanic-opens-link", "mechanic", "sharing-function", "The mechanic opens a share link",
                      ["share_links.token", "service_records.performed_on", "service_records.description", "service_records.odometer_km"], ["share-link-token"]),
                  rel("sharing-reads-history", "sharing-function", "service-history-store", "Reads the link and the service records",
-                     ["share_links.link_id", "share_links.token", "share_links.vehicle_id", "share_links.expires_at",
+                     ["share_links.link_id", "share_links.token", "share_links.vehicle_id", "share_links.driver_id", "share_links.expires_at",
                       "service_records.record_id", "service_records.vehicle_id", "service_records.performed_on",
                       "service_records.description", "service_records.odometer_km"], ["sharing-role"]),
                  rel("sharing-assumes-role", "sharing-function", "sharing-role", "The function runs as its role", [])],
@@ -145,6 +145,7 @@ MODEL = {
                     [col("link_id", "string", "low", examples=["l-001", "l-002"], pk=True),
                      col("token", "string", "high", examples=["example-token-1", "example-token-2"]),
                      col("vehicle_id", "string", "low", examples=["v-001", "v-002"]),
+                     col("driver_id", "string", "moderate", examples=["d-01", "d-02"]),
                      col("expires_at", "datetime", "low", range=["2026-01-01T00:00:00Z", "2027-12-31T23:59:59Z"])]),
                    ("service_records", "Each row is one maintenance visit.",
                     [col("record_id", "string", "low", examples=["s-001", "s-002"], pk=True),
@@ -172,7 +173,7 @@ MODEL = {
                  rel("gateway-calls-prediction", "web-gateway", "prediction-service", "Asks for risk scores",
                      ["prediction:risk_scores.vehicle_id", "prediction:risk_scores.component", "prediction:risk_scores.risk"]),
                  rel("gateway-calls-sharing", "web-gateway", "sharing-function", "Creates share links",
-                     ["sharing:share_links.link_id", "sharing:share_links.vehicle_id", "sharing:share_links.expires_at",
+                     ["sharing:share_links.link_id", "sharing:share_links.vehicle_id", "sharing:share_links.driver_id", "sharing:share_links.expires_at",
                       "sharing:share_links.token"], ["gateway-role"]),
                  rel("gateway-reads-facts", "web-gateway", "trip-facts-store", "Reads trips for the trip list",
                      ["trips:trip_facts.trip_id", "trips:trip_facts.driver_id", "trips:trip_facts.distance_km", "trips:trip_facts.duration_min",
@@ -397,7 +398,17 @@ def jedit(path, fn):
     dump(path, obj)
 
 
+def mount(d, service, volume, env, readonly=True):
+    """Give a service a store in its deployment file."""
+    def change(x):
+        svc = x["services"][service]
+        svc["volumes"].append("%s:/data/%s%s" % (volume, volume, ":ro" if readonly else ""))
+        svc["environment"][env] = "/data/" + volume
+    jedit(d / "deploy" / "compose.json", change)
+
+
 def add_raw_read(d, rid, src, controls, identities=None):
+    mount(d, {"prediction-service": "prediction", "sharing-function": "sharing"}[src], "raw", "RAW_DIR")
     def arch(a):
         a["nodes"].append({"unique-id": "raw-points-store", "node-type": "database", "name": "Raw points store", "description": "Owned by the trips repo"})
         a["relationships"].append({"unique-id": rid, "description": "Reads raw GPS points directly",
@@ -517,8 +528,13 @@ def e7b(d):
     jedit(d / "flows.json", lambda f: f["flows"].append({"relationship": "sharing-reads-facts", "columns": ["trips:trip_facts.distance_km", "trips:trip_facts.duration_min"]}))
     jedit(d / "deploy" / "deployment.json", lambda x: x["connections"].update({"sharing-reads-facts": {"tls": {"min_version": "1.3", "forced": True}}}))
     jedit(d / "consumes.json", lambda x: x.update({"trips:trip-facts": ["distance_km", "duration_min"]}))
+    mount(d, "sharing", "facts", "FACTS_DIR")
     edit(d / "lean" / "Sharing.lean", "  | .mechanic, .tripSummary => false", "  | .mechanic, .tripSummary => true")
     edit(d / "access" / "access.go", "\tcase TripSummary:\n\t\treturn false", "\tcase TripSummary:\n\t\treturn true")
+
+
+def e16(d):
+    mount(d, "prediction", "raw", "RAW_DIR")
 
 
 EXERCISES = [
@@ -538,6 +554,7 @@ EXERCISES = [
     ("E13", "trips", "ex13", "Store points without checking for a deletion request", e13, ["proof:P5"]),
     ("E14", "trips", "ex14", "The same deletion change, code only", e13_code, ["trace:P5"]),
     ("E15", "sharing", "ex15", "Let mechanics see the trip summary, code only", e15, ["model:P2"]),
+    ("E16", "prediction", "ex16", "Mount the raw points store to debug road types", e16, ["deployment"]),
 ]
 
 

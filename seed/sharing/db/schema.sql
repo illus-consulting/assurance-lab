@@ -2,6 +2,7 @@ CREATE TABLE share_links (
   link_id TEXT PRIMARY KEY,
   token TEXT,
   vehicle_id TEXT,
+  driver_id TEXT,
   expires_at TIMESTAMP
 );
 

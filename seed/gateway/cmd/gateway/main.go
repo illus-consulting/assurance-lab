@@ -119,7 +119,7 @@ func resolve(kind string, f gql.Field, me account) (interface{}, error) {
 			return nil, fmt.Errorf("that vehicle belongs to another driver")
 		}
 		var link map[string]interface{}
-		if err := internal("POST", sharingURL+"/links", map[string]string{"vehicle_id": f.Args["vehicleId"]}, &link); err != nil {
+		if err := internal("POST", sharingURL+"/links", map[string]string{"vehicle_id": f.Args["vehicleId"], "driver_id": me.AccountID}, &link); err != nil {
 			return nil, fmt.Errorf("the sharing service did not answer")
 		}
 		logEvent("share-link-created", me.AccountID)

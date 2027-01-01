@@ -1,0 +1,107 @@
+[
+  {
+    "check": "data-dictionary",
+    "status": "pass",
+    "summary": "13 columns, all classified",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/data-dictionary.log"
+  },
+  {
+    "check": "data-flows",
+    "status": "pass",
+    "summary": "6 flows match the architecture",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "contracts",
+    "status": "pass",
+    "summary": "1 published, 0 consumed fields, all present",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "calm",
+    "status": "pass",
+    "summary": "6 relationships meet the pattern and their class controls",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/calm.log"
+  },
+  {
+    "check": "oscal",
+    "status": "pass",
+    "summary": "2 controls satisfied for commit 369e05c",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/oscal.log"
+  },
+  {
+    "check": "deployment",
+    "status": "pass",
+    "summary": "2 services deployed as the architecture says: 4 store mounts, 0 service links, 1 open port",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "policy-owned",
+    "status": "pass",
+    "summary": "no policy-owned files in this repo",
+    "detail": [],
+    "log": null
+  },
+  {
+    "check": "unit-tests",
+    "status": "pass",
+    "summary": "5 packages pass go test",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/unit-tests.log"
+  },
+  {
+    "check": "proof:P1",
+    "status": "pass",
+    "summary": "Each GPS point counts toward mileage at most once holds. 85 states generated, 49 distinct states found, 0 states left on queue.",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/proof-P1.log"
+  },
+  {
+    "check": "trace:P1",
+    "status": "pass",
+    "summary": "the code's 8 recorded steps are all allowed by TripCount.tla",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/trace-P1.log"
+  },
+  {
+    "check": "proof:P3",
+    "status": "pass",
+    "summary": "Business plus personal distance equals total distance. 1 theorem proved",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/proof-P3.log"
+  },
+  {
+    "check": "model:P3",
+    "status": "pass",
+    "summary": "the code agrees with Mileage.lean on 6 cases",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/model-P3.log"
+  },
+  {
+    "check": "proof:P5",
+    "status": "pass",
+    "summary": "After a deletion request, raw points are eventually gone for good holds. 50 states generated, 29 distinct states found, 0 states left on queue.",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/proof-P5.log"
+  },
+  {
+    "check": "trace:P5",
+    "status": "pass",
+    "summary": "the code's 6 recorded steps are all allowed by Deletion.tla",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/trace-P5.log"
+  },
+  {
+    "check": "proof:P6",
+    "status": "pass",
+    "summary": "Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved",
+    "detail": [],
+    "log": "/sessions/rcw-013mhr76c8usuvvu2c4pnfau/lab-dev/lab/.lab/tmp/local-trips-229/results/proof-P6.log"
+  }
+]

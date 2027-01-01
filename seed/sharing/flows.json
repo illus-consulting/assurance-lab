@@ -15,6 +15,7 @@
         "share_links.link_id",
         "share_links.token",
         "share_links.vehicle_id",
+        "share_links.driver_id",
         "share_links.expires_at",
         "service_records.record_id",
         "service_records.vehicle_id",

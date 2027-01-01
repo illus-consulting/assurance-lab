@@ -1,0 +1,20 @@
+remote: 
+remote: Gate for prediction @ dda6223   (touches: highest)        
+remote:   PASS  data-dictionary  14 columns, all classified        
+remote:   PASS  data-flows       6 flows match the architecture        
+remote:   PASS  contracts        1 published, 4 consumed fields, all present        
+remote:   FAIL  calm             /relationships/prediction-reads-raw-points must have required property 'controls'        
+remote:                          prediction-reads-raw-points carries highest data and lacks control ac-3, sc-8        
+remote:   PASS  oscal            2 controls satisfied for commit dda6223        
+remote:   PASS  deployment       2 services deployed as the architecture says: 4 store mounts, 1 service link, 0 open ports        
+remote:   PASS  policy-owned     no policy-owned files in this repo        
+remote:   PASS  unit-tests       1 packages pass go test        
+remote:   PASS  proof:P4         Failure risk stays within bounds and never falls as mileage rises. 2 theorems proved        
+remote:   PASS  model:P4         the code agrees with Risk.lean on 160 cases        
+remote:   PASS  proof:P6         Sensitivity is lowered only by approved functions, and logs stay within their limit. 2 theorems proved        
+remote: Result: REJECTED (1 failed)        
+remote: 
+remote: Push refused. Logs: ~/assurance-lab/.lab/last/prediction        
+To ~/assurance-lab/.lab/remotes/prediction.git
+ ! [remote rejected] ex1 -> ex1 (pre-receive hook declined)
+error: failed to push some refs to '~/assurance-lab/.lab/remotes/prediction.git'

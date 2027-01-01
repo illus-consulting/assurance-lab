@@ -17,6 +17,9 @@ tables:
       - name: vehicle_id
         type: string
         examples: ["v-001", "v-002"]
+      - name: driver_id
+        type: string
+        examples: ["d-01", "d-02"]
       - name: expires_at
         type: datetime
         range: ["2026-01-01T00:00:00Z", "2027-12-31T23:59:59Z"]

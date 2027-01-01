@@ -1,0 +1,14 @@
+
+  PASS  A driver signs in                                                driver d-02, vehicle v-002
+  PASS  12 GPS points become one trip                                    7.339 km in 5.5 min on highway roads
+  PASS  The same points sent twice count once (P1)                       still 7.339 km
+  PASS  A driver cannot send points as another driver                    the ingest API answered 403
+  PASS  The prediction service is not open to the outside                answered 401 without the internal token
+  PASS  Risk scores stay between 0 and 1 (P4)                            brakes 0.570, battery 0.770, tires 0.570, suspension 0.570
+  PASS  A driver cannot read another driver's vehicle                    that vehicle belongs to another driver
+  PASS  The API refuses a field the schema does not declare (P7)         Trip has no field startLat
+  FAIL  A mechanic's link never shows where the vehicle has been (P2)    the link shows 12 GPS points
+  PASS  Deleting location history removes every GPS point for good (P5)  12 stored before, 0 after, and a late point was dropped
+  PASS  No log line carries a coordinate, an email or a token (P6)       63 log lines read
+
+Result: 1 check failed

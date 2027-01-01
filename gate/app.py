@@ -5,10 +5,12 @@
   app.py check   drive the app end to end and report what happened
   app.py down    stop the app and remove its data
 
-With Docker the app runs from app/compose.yaml. With LAB_RUNNER=native it runs as local processes.
+Each repo describes its own services in deploy/compose.json. This script merges the four files
+into .lab/app/compose.json and runs that with Docker. With LAB_RUNNER=native it runs local processes.
 """
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -39,8 +41,28 @@ def native():
     return mode == "native" or (mode != "docker" and not shutil.which("docker"))
 
 
+def fragments():
+    return {r: json.loads((WORK / r / "deploy" / "compose.json").read_text())["services"] for r in REPOS}
+
+
+def write_compose():
+    """Merges the four repos' deploy/compose.json into one file. Volumes and networks come from what the services name."""
+    services, volumes, networks = {}, {}, {}
+    for repo, frag in fragments().items():
+        for name, svc in frag.items():
+            svc = dict(svc, build=str(WORK / repo), env_file=[str(STATE / "env")], restart="unless-stopped")
+            for v in svc.get("volumes", []):
+                volumes[v.split(":")[0]] = {}
+            for n in svc.get("networks", []):
+                networks[n] = {} if n.endswith("-edge") else {"internal": True}
+            services[name] = svc
+    path = STATE / "compose.json"
+    path.write_text(json.dumps({"name": "assurance-lab-app", "services": services, "volumes": volumes, "networks": networks}, indent=1))
+    return path
+
+
 def compose(*args, **kw):
-    return subprocess.run(["docker", "compose", "-f", str(LAB / "app" / "compose.yaml")] + list(args), **kw)
+    return subprocess.run(["docker", "compose", "-f", str(STATE / "compose.json")] + list(args), **kw)
 
 
 def wait_ready():
@@ -81,6 +103,7 @@ def up():
     if native():
         up_native(dict(l.split("=", 1) for l in env.read_text().split()))
     else:
+        write_compose()
         if compose("up", "-d", "--build").returncode:
             sys.exit("Docker could not start the app.")
     wait_ready()
@@ -107,16 +130,21 @@ def up_native(secret):
             shutil.copy(str(WORK / src), str(data / dst))
     loop = ("while true; do for f in %s/queue/*.json; do [ -e \"$f\" ] || continue; %s/trip-processor \"$f\" && rm \"$f\" || mv \"$f\" %s/queue/failed/; done; sleep 1; done"
             % (data, bin_dir, data))
-    procs = {
-        "ingest-api": ([str(bin_dir / "ingest-api")], {"QUEUE_DIR": data / "queue", "ALLOWED_ORIGIN": URL["gateway"], "LISTEN": "127.0.0.1:%d" % PORT["ingest"]}),
-        "function-runtime": (["sh", "-c", loop], {"RAW_DIR": data / "raw", "FACTS_DIR": data / "facts"}),
-        "recall-fetcher": (["sh", "-c", "while true; do %s/recall-fetcher; sleep 3600; done" % bin_dir],
-                           {"VEHICLES_DIR": data / "vehicles", "RECALL_SOURCE": WORK / "prediction/testdata/recall-source.json"}),
-        "prediction": ([str(bin_dir / "prediction")], {"VEHICLES_DIR": data / "vehicles", "FACTS_DIR": data / "facts", "LISTEN": "127.0.0.1:%d" % PORT["prediction"]}),
-        "sharing": ([str(bin_dir / "sharing")], {"HISTORY_DIR": data / "history", "PUBLIC_URL": URL["sharing"], "LISTEN": "127.0.0.1:%d" % PORT["sharing"]}),
-        "gateway": ([str(bin_dir / "gateway")], {"ACCOUNTS_DIR": data / "accounts", "FACTS_DIR": data / "facts", "PREDICTION_URL": URL["prediction"],
-                                                 "SHARING_URL": URL["sharing"], "INGEST_PUBLIC_URL": URL["ingest"], "LISTEN": "127.0.0.1:%d" % PORT["gateway"]}),
-    }
+    argv = {"ingest-api": [str(bin_dir / "ingest-api")], "function-runtime": ["sh", "-c", loop],
+            "recall-fetcher": ["sh", "-c", "while true; do %s/recall-fetcher; sleep 3600; done" % bin_dir],
+            "prediction": [str(bin_dir / "prediction")], "sharing": [str(bin_dir / "sharing")], "gateway": [str(bin_dir / "gateway")]}
+    listen = {"ingest-api": "ingest", "prediction": "prediction", "sharing": "sharing", "gateway": "gateway"}
+    procs = {}
+    for repo, frag in fragments().items():
+        for name, svc in frag.items():
+            extra = {}
+            for k, v in svc.get("environment", {}).items():
+                v = re.sub(r"\$\{(\w+):-(\d+)\}", lambda m: os.environ.get(m.group(1), m.group(2)), v)
+                v = v.replace("/data/", str(data) + "/").replace("/srv/seed/", str(WORK / repo / "testdata") + "/")
+                extra[k] = v.replace("http://prediction:8082", URL["prediction"]).replace("http://sharing:8083", URL["sharing"])
+            if name in listen:
+                extra["LISTEN"] = "127.0.0.1:%d" % PORT[listen[name]]
+            procs[name] = (argv[name], extra)
     pids = {}
     for name, (argv, extra) in procs.items():
         e = dict(os.environ, **secret, **{k: str(v) for k, v in extra.items()})
@@ -133,8 +161,9 @@ def down():
                 os.killpg(pid, signal.SIGTERM)
             except (ProcessLookupError, PermissionError):
                 pass
-    elif shutil.which("docker") and (STATE / "env").exists():
-        compose("down", "-v", "--remove-orphans")
+    elif shutil.which("docker") and os.environ.get("LAB_RUNNER") != "native":
+        # By project name, so this also removes an app started by an older copy of this script.
+        subprocess.run(["docker", "compose", "-p", "assurance-lab-app", "down", "-v", "--remove-orphans"])
     shutil.rmtree(str(STATE), ignore_errors=True)
     print("The app is stopped and its data is removed.")
 
@@ -213,7 +242,7 @@ def check():
     trip = new_trip()
     ok = trip is not None and 7.2 < trip["distanceKm"] < 7.5
     row(ok, "12 GPS points become one trip", "%.3f km in %.1f min on %s roads" % (trip["distanceKm"], trip["durationMin"], trip["roadType"]) if trip
-        else "no trip appeared; the ingest API answered %s" % sorted(set(codes)))
+        else "no trip appeared; the ingest API answered %s. If this driver's history was deleted by an earlier check, run make app-down and make app-up" % sorted(set(codes)))
     send()
     time.sleep(4)
     again = new_trip()
@@ -234,8 +263,12 @@ def check():
     code, page = Client().call("GET", link.get("url", URL["sharing"] + "/s/none") + "?format=json")
     seen = json.loads(page) if code == 200 else {}
     keys = sorted({k for r in seen.get("service_records", []) for k in r})
-    row(code == 200 and keys == ["description", "odometer_km", "performed_on"], "A mechanic's link shows service records and nothing else (P2)",
-        "fields: %s" % ", ".join(keys) if code == 200 else "the link answered %d" % code)
+    places, trips = seen.get("locations") or [], seen.get("trips")
+    note = "fields: %s" % ", ".join(keys)
+    if trips is not None:
+        note += "; plus %d trip summaries" % len(trips) if trips else "; the code asked for trip summaries and the deployment gave it no store"
+    row(code == 200 and "description" in keys and not places, "A mechanic's link never shows where the vehicle has been (P2)",
+        "the link shows %d GPS points" % len(places) if places else note if code == 200 else "the link answered %d" % code)
     stored = raw_points(driver)
     code = c.call("DELETE", URL["ingest"] + "/drivers/%s/points" % driver, None, auth)[0]
     for _ in range(20):
@@ -256,7 +289,7 @@ def check():
     print()
     for status, what, detail in rows:
         print("  %-4s  %-*s  %s" % (status, width, what, detail))
-    print("\nResult: %s" % ("the app behaves as its proofs say" if not failed else "%d checks failed" % failed))
+    print("\nResult: %s" % ("the app behaves as its proofs say" if not failed else "%d check%s failed" % (failed, "" if failed == 1 else "s")))
     sys.exit(1 if failed else 0)
 
 

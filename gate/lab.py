@@ -398,6 +398,94 @@ def check_oscal(ctx):
     return result(name, "pass", "%d controls satisfied for commit %s" % (len(found), ctx.sha[:7]), log=log)
 
 
+def count(n, word):
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+
+def compose_services(path):
+    """Reads one repo's deploy/compose.json into {service: {node, volumes, networks, ports}}."""
+    out = {}
+    if not Path(path).exists():
+        return out
+    for name, svc in load(path).get("services", {}).items():
+        nets = [] if svc.get("network_mode") == "none" else list(svc.get("networks", []))
+        out[name] = {"node": svc.get("labels", {}).get("calm.node"), "volumes": [str(v).split(":")[0] for v in svc.get("volumes", [])],
+                     "networks": nets, "ports": bool(svc.get("ports"))}
+    return out
+
+
+def check_deployment(ctx):
+    """The deployment may give a service only the stores, peers and open ports the architecture declares, and must give it those."""
+    name = "deployment"
+    mine = compose_services(ctx.tree / "deploy" / "compose.json")
+    if not mine:
+        return result(name, "fail", "deploy/compose.json is missing or declares no services")
+    rules = load(ctx.policy / "deploy" / "stores.json")
+    store_of, deployable = rules["volumes"], set(rules["deployable"])
+    nodes, links, everyone = {}, set(), {}
+    trees = [ctx.tree] + ([d for d in sorted(ctx.others.iterdir()) if d.is_dir()] if ctx.others.exists() else [])
+    for i, tree in enumerate(trees):
+        arch = load(tree / "architecture.calm.json") if (tree / "architecture.calm.json").exists() else {}
+        for n in arch.get("nodes", []):
+            if i == 0 or n["unique-id"] not in nodes:
+                nodes[n["unique-id"]] = n
+        for r in arch.get("relationships", []):
+            c = r.get("relationship-type", {}).get("connects", {})
+            links.add(frozenset((c.get("source", {}).get("node"), c.get("destination", {}).get("node"))))
+        if i:
+            everyone.update({k: v for k, v in compose_services(tree / "deploy" / "compose.json").items()})
+    everyone.update(mine)
+    title = lambda n: nodes.get(n, {}).get("name", n)
+    kind = lambda n: nodes.get(n, {}).get("node-type")
+    linked = lambda a, b: frozenset((a, b)) in links
+    problems, mounts, shared, ports = [], 0, 0, 0
+    own = load(ctx.tree / "architecture.calm.json")
+    deployed_nodes = {v["node"] for v in everyone.values()}
+    for n in own.get("nodes", []):
+        if n.get("node-type") in deployable and n["unique-id"] not in deployed_nodes:
+            problems.append("%s is in the architecture and no service deploys it" % n.get("name", n["unique-id"]))
+    for sname, svc in sorted(mine.items()):
+        node = svc["node"]
+        if kind(node) not in deployable:
+            problems.append("service %s is not labelled with a service, function or job from the architecture" % sname)
+            continue
+        held = set()
+        for vol in svc["volumes"]:
+            store = store_of.get(vol)
+            if not store:
+                problems.append("service %s mounts volume %s, which the policy does not know as a store" % (sname, vol))
+            elif not linked(node, store):
+                problems.append("%s is given the %s, and the architecture declares no connection between them" % (title(node), title(store).lower()))
+            else:
+                held.add(store)
+                mounts += 1
+        for store in sorted(set(store_of.values())):
+            if linked(node, store) and store not in held:
+                problems.append("the architecture connects %s to the %s, and the deployment does not give it that store" % (title(node), title(store).lower()))
+        outside = any(linked(node, other) for other in nodes if kind(other) == "actor")
+        if svc["ports"] and not outside:
+            problems.append("%s publishes a port, and the architecture shows nobody outside connecting to it" % title(node))
+        if outside and not svc["ports"]:
+            problems.append("the architecture shows someone outside using %s, and the deployment publishes no port for it" % title(node))
+        ports += bool(svc["ports"])
+        for oname, other in sorted(everyone.items()):
+            if oname == sname or other["node"] == node:
+                continue
+            together = set(svc["networks"]) & set(other["networks"])
+            if together and not linked(node, other["node"]):
+                problems.append("%s shares the network %s with %s, and the architecture declares no connection between them"
+                                % (title(node), sorted(together)[0], title(other["node"])))
+            if linked(node, other["node"]) and kind(other["node"]) in deployable:
+                if together:
+                    shared += 1
+                else:
+                    problems.append("the architecture connects %s to %s, and they share no network" % (title(node), title(other["node"])))
+    if problems:
+        return result(name, "fail", problems[0], problems[1:], ctx.log(name, "\n".join(problems)))
+    return result(name, "pass", "%s deployed as the architecture says: %s, %s, %s"
+                  % (count(len(mine), "service"), count(mounts, "store mount"), count(shared, "service link"), count(ports, "open port")))
+
+
 def check_policy_owned(ctx):
     name = "policy-owned"
     owned = load(ctx.policy / "owned-paths.json")["paths"]
@@ -677,7 +765,7 @@ def proof_lean(ctx, proof):
 def run_service_gate(ctx):
     results = []
     touched = touched_class(ctx)
-    for check in (check_datadict, check_flows, check_contracts, check_calm, check_oscal, check_policy_owned, check_unit_tests):
+    for check in (check_datadict, check_flows, check_contracts, check_calm, check_oscal, check_deployment, check_policy_owned, check_unit_tests):
         try:
             r = check(ctx)
         except Exception as e:  # a broken input file is a failed check, not a crash

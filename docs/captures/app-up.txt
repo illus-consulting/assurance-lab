@@ -1,0 +1,8 @@
+
+The app is running from the branches checked out under work/.
+
+  Web app        http://localhost:8080
+  Ingest API     http://localhost:8081
+  Share links    http://localhost:8083
+
+Next: open the web app, or run `make app-check`. `make app-down` stops it.
