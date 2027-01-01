@@ -21,14 +21,14 @@ Each exercise is an open pull request in Forgejo:
 `make forge-up` starts Forgejo in Docker at http://localhost:3000 and sets up:
 
 - An organisation, `lab`, with the same five repos.
-- Three users. `dev` opens pull requests. `reviewer` approves policy changes. `labadmin` owns the repos and posts the gate's results.
+- Three users. `dev` can read the repos and opens pull requests from forks. `reviewer` approves policy changes and is the only one who can merge. `labadmin` owns the repos and posts the gate's results.
 - A pull request for every exercise branch, plus one against the policy repo.
-- A protection rule on every `main` branch: nobody pushes to it directly, and a pull request merges only when the `gate` status is green. The policy repo also needs one approval from `reviewer`.
+- A protection rule on every `main` branch: nobody pushes to it directly, and `reviewer` can merge a pull request only when the `gate` status is green. The policy repo also needs one approval from `reviewer`.
 - A small listener on your Mac that watches for pull requests, runs the gate on each new commit, and posts the result.
 
 Passwords are generated for you and saved in `.lab/forge/credentials.txt`. Nothing leaves your machine.
 
-`make forge-check` waits until the gate has judged every pull request and confirms each result. With Docker this takes several minutes the first time.
+`make forge-check` waits until the gate has judged every pull request and confirms each result. Then it tries to get round the gate, as `dev` and as `reviewer`, and confirms that each attempt is refused. With Docker this takes several minutes the first time.
 
 ## What to look at
 
@@ -48,9 +48,9 @@ The policy pull request passes the gate and still waits for the reviewer:
 
 Sign in as `dev`.
 
-1. **A blocked merge.** Open `lab/trips` and the pull request for E3. The gate's full output is a comment on the pull request. The merge button is disabled, and the page says the required check failed. This is the same refusal you saw at the command line, now where a team would see it.
+1. **A blocked merge.** Open `lab/trips` and the pull request for E3. The gate's full output is a comment on the pull request, and the page says the required check failed. This is the same refusal you saw at the command line, now where a team would see it.
 
-2. **A fix.** The working clones are in `.lab/forge/work/`. Fix E2 there and push:
+2. **A fix.** The working clones are in `.lab/forge/work/`. In each one, `origin` is `dev`'s fork and `upstream` is the lab's repo. Fix E2 there and push:
 
    ```
    cd .lab/forge/work/trips
@@ -60,24 +60,38 @@ Sign in as `dev`.
    git push origin ex2
    ```
 
-   Within a few seconds the status goes to pending, then green, and the merge button becomes available.
+   Within a few seconds the status goes to pending, then green. `dev` still has no merge button. Sign in as `reviewer` in another window and merge it.
 
-3. **No way around it.** Try to push to `main`:
+3. **Three ways round the gate.** Try each as `dev`.
+
+   Push to the lab's `main`:
 
    ```
-   git checkout main
+   git checkout main && git pull -q upstream main
    echo "x" >> README.md && git commit -am "Direct push"
-   git push origin main
+   git push upstream main
    ```
 
-   Forgejo answers `Not allowed to push to protected branch main`. Undo the commit with `git reset --hard origin/main`.
-   The hook that refuses the push lives on the server, and `dev` has no access to it.
+   Forgejo answers `User 'dev' is not allowed to push to branch 'main' in 'lab/trips'`. Undo the commit with `git reset --hard upstream/main`.
+
+   Now post a green result yourself. Take the newest commit of the E3 pull request and `dev`'s password from `.lab/forge/credentials.txt`:
+
+   ```
+   git checkout ex3
+   curl -u dev:PASSWORD -H "Content-Type: application/json" \
+     -d '{"state":"success","context":"gate","description":"Looks fine to me"}' \
+     http://localhost:3000/api/v1/repos/lab/trips/statuses/$(git rev-parse HEAD)
+   ```
+
+   Forgejo refuses: posting a result needs write access, and `dev` has none. Change `lab` to `dev` in the address and it works, because the fork is theirs. The pull request ignores it.
+
+   This one matters most. In Forgejo anyone who can push a branch to a repo can also post a status on it, and a required status doesn't say who must have posted it. An earlier version of this chapter gave `dev` write access, and `dev` could turn a red pull request green and merge it. Keep the account that writes the code away from the account that reports on it.
 
 4. **A policy change.** Open `lab/policy` and its one pull request. It relaxes the rule from E3 so that a point may be counted twice.
    The gate is green, because the file is well formed. The merge is still blocked: it needs an approval.
    Try to approve it as `dev`. Forgejo refuses, because you cannot approve your own pull request.
 
-5. **The reviewer's call.** Sign out and sign in as `reviewer`. You can approve the policy pull request, and then it can merge.
+5. **The reviewer's call.** Sign in as `reviewer`. You can approve the policy pull request, and then merge it.
    Before you do, think about what happens next: every trips pull request is judged against the policy repo's `main`.
    Approve it, merge it, then push an empty commit to E3 (`git commit --allow-empty -m "Recheck" && git push origin ex3`) and watch E3 go green.
    One approval in one repo changed what every other repo is allowed to do. That is why the policy repo has a different owner.
@@ -99,5 +113,6 @@ This stops Forgejo and the listener and deletes everything under `.lab/forge`. `
 ## Limits
 
 - **Results are not re-judged when policy changes.** A pull request is judged when its newest commit arrives. After a policy merge, existing results stay as they were until a new commit is pushed.
+- **`reviewer` could post a result too.** Merging needs write access, and write access includes posting a status. `reviewer` is a person trusted with both. A stricter setup has one service that checks a signed result and does every merge.
 - **`labadmin` can change the rules.** The protection applies to admins for merging, but an admin can edit the protection itself. A hosted setup separates those roles.
 - **The listener is a polling script.** A production setup would use the git server's own runners or webhooks.

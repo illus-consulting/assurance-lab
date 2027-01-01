@@ -71,8 +71,25 @@ def git(args, cwd=None, check=True):
     return lab.git(["-c", "http.proxy="] + args, cwd=cwd, env=env, check=check)
 
 
-def remote(user, repo, passwords=None):
-    return "http://%s:%s@localhost:%d/%s/%s.git" % (user, (passwords or creds())[user], PORT, ORG, repo)
+def remote(user, repo, passwords=None, owner=ORG):
+    return "http://%s:%s@localhost:%d/%s/%s.git" % (user, (passwords or creds())[user], PORT, owner, repo)
+
+
+def wait_for_main(owner, repo):
+    """Forgejo registers a push a moment after git returns. Until then the repo looks empty, and a fork of it stays empty."""
+    for _ in range(60):
+        code, out = api("GET", "/repos/%s/%s" % (owner, repo), ADMIN)
+        if code == 200 and not out.get("empty") and api("GET", "/repos/%s/%s/branches/main" % (owner, repo), ADMIN)[0] == 200:
+            return
+        time.sleep(0.5)
+    raise SystemExit("Forgejo did not show main of %s/%s within 30 seconds" % (owner, repo))
+
+
+def fork(repo):
+    """Give dev a fork of a lab repo, ready to push to."""
+    wait_for_main(ORG, repo)
+    must("POST", "/repos/%s/%s/forks" % (ORG, repo), DEV, {}, ok=(200, 201, 202))
+    wait_for_main(DEV, repo)
 
 
 def native():
@@ -82,7 +99,7 @@ def native():
 def forge_cli(args):
     if native():
         d = FORGE / "server"
-        return subprocess.run([native(), "--config", str(d / "app.ini"), "--work-path", str(d)] + args, capture_output=True, text=True)
+        return subprocess.run([native(), "--config", str(d / "app.ini"), "--work-path", str(d)] + args, capture_output=True, text=True, env=lab.clean_env())
     return subprocess.run(["docker", "exec", "--user", "git", CONTAINER, "forgejo"] + args, capture_output=True, text=True)
 
 
@@ -99,8 +116,9 @@ def start_server():
             "[repository]", "ROOT = %s" % (d / "repos"), "DEFAULT_BRANCH = main",
             "[actions]", "ENABLED = false", "[log]", "LEVEL = Warn", "[cron.update_checker]", "ENABLED = false", ""]))
         log = open(str(FORGE / "server.log"), "w")
+        # Forgejo writes its own git settings at startup. Without GIT_CONFIG_GLOBAL they go to its work folder, not to yours.
         p = subprocess.Popen([native(), "web", "--config", str(d / "app.ini"), "--work-path", str(d)],
-                             stdout=log, stderr=log, start_new_session=True)
+                             stdout=log, stderr=log, start_new_session=True, env=lab.clean_env())
         (FORGE / "server.pid").write_text(str(p.pid))
     else:
         subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True)
@@ -149,7 +167,7 @@ def cmd_up():
     pw = {u: secrets.token_urlsafe(12) for u in (ADMIN, DEV, REVIEWER)}
     (FORGE / "credentials.json").write_text(json.dumps(pw, indent=2))
     (FORGE / "credentials.txt").write_text("Forgejo at %s\n\n%s\n" % (URL, "\n".join(
-        "%-9s %s   (%s)" % (u, pw[u], role) for u, role in ((DEV, "opens pull requests"), (REVIEWER, "approves policy changes"), (ADMIN, "owns the repos; used by the gate")))))
+        "%-9s %s   (%s)" % (u, pw[u], role) for u, role in ((DEV, "opens pull requests from forks"), (REVIEWER, "approves policy changes and merges"), (ADMIN, "owns the repos; used by the gate")))))
     version = start_server()
     r = forge_cli(["admin", "user", "create", "--username", ADMIN, "--password", pw[ADMIN], "--email", "labadmin@lab.example",
                    "--admin", "--must-change-password=false"])
@@ -163,8 +181,8 @@ def cmd_up():
     lab.WORK.mkdir(parents=True)
     for repo in lab.REPOS:
         must("POST", "/orgs/%s/repos" % ORG, ADMIN, {"name": repo, "default_branch": "main"})
-        for u in (DEV, REVIEWER):
-            must("PUT", "/repos/%s/%s/collaborators/%s" % (ORG, repo, u), ADMIN, {"permission": "write"})
+        # Anyone with write access to a repo can post a status on its commits, so the account that writes code gets none.
+        must("PUT", "/repos/%s/%s/collaborators/%s" % (ORG, repo, REVIEWER), ADMIN, {"permission": "write"})
         w = lab.WORK / repo
         shutil.copytree(str(LAB / "seed" / repo), str(w))
         git(["init", "-q", "--initial-branch=main"], cwd=str(w))
@@ -174,12 +192,14 @@ def cmd_up():
         git(["-c", "user.name=Lab Seed", "-c", "user.email=seed@lab.example", "commit", "-q", "-m", "Seed"], cwd=str(w))
         git(["remote", "add", "origin", remote(ADMIN, repo)], cwd=str(w))
         git(["push", "-q", "-u", "origin", "main"], cwd=str(w))
-        git(["remote", "set-url", "origin", remote(DEV, repo)], cwd=str(w))
+        fork(repo)
+        git(["remote", "set-url", "origin", remote(DEV, repo, owner=DEV)], cwd=str(w))
+        git(["remote", "add", "upstream", remote(DEV, repo)], cwd=str(w))
     pulls = 0
     for ex in lab.exercises():
         lab.make_branch(ex)
         git(["push", "-q", "origin", ex["branch"]], cwd=str(lab.WORK / ex["repo"]))
-        must("POST", "/repos/%s/%s/pulls" % (ORG, ex["repo"]), DEV, {"head": ex["branch"], "base": "main", "title": "%s: %s" % (ex["id"], ex["title"])})
+        must("POST", "/repos/%s/%s/pulls" % (ORG, ex["repo"]), DEV, {"head": "%s:%s" % (DEV, ex["branch"]), "base": "main", "title": "%s: %s" % (ex["id"], ex["title"])})
         pulls += 1
     w = lab.WORK / "policy"
     git(["checkout", "-q", "-b", POLICY_BRANCH], cwd=str(w))
@@ -188,11 +208,12 @@ def cmd_up():
     git(["commit", "-q", "-am", "Relax CountedOnce so the seen-on-acknowledge refactor can merge"], cwd=str(w))
     git(["push", "-q", "origin", POLICY_BRANCH], cwd=str(w))
     git(["checkout", "-q", "main"], cwd=str(w))
-    must("POST", "/repos/%s/policy/pulls" % ORG, DEV, {"head": POLICY_BRANCH, "base": "main", "title": "Policy: allow a point to be counted twice"})
+    must("POST", "/repos/%s/policy/pulls" % ORG, DEV, {"head": "%s:%s" % (DEV, POLICY_BRANCH), "base": "main", "title": "Policy: allow a point to be counted twice"})
     pulls += 1
     for repo in lab.REPOS:
         rule = {"branch_name": "main", "rule_name": "main", "enable_push": False, "enable_status_check": True, "status_check_contexts": ["gate"],
-                "required_approvals": 1 if repo == "policy" else 0, "block_on_rejected_reviews": True, "apply_to_admins": True}
+                "required_approvals": 1 if repo == "policy" else 0, "block_on_rejected_reviews": True, "apply_to_admins": True,
+                "enable_merge_whitelist": True, "merge_whitelist_usernames": [REVIEWER]}
         if repo == "policy":
             rule.update({"enable_approvals_whitelist": True, "approvals_whitelist_username": [REVIEWER]})
         must("POST", "/repos/%s/%s/branch_protections" % (ORG, repo), ADMIN, rule)
@@ -263,6 +284,31 @@ def cmd_listen():
     return 0
 
 
+def attempts(rows):
+    """Try to get round the gate as dev, then as reviewer. Each attempt must be refused. Yields (refused, what happened)."""
+    def tried(what, path, user, body):
+        code, out = api("POST", path, user, body)
+        refused = code not in (200, 201, 204)
+        why = str((out or {}).get("message", code)).replace("not allowed to merge [reason: ", "").rstrip("]")
+        return refused, "%s: %s" % (what, "refused, %s" % why if refused else "ALLOWED")
+
+    green = {"state": "success", "context": "gate", "description": "Looks fine to me"}
+    repo, pr = next(((repo, pr) for repo, pr, state in rows if state == "failure"), (None, None))
+    if pr:
+        name, sha = "%s #%d" % (repo, pr["number"]), pr["head"]["sha"]
+        merge = "/repos/%s/%s/pulls/%d/merge" % (ORG, repo, pr["number"])
+        yield tried("dev posts a green gate result on %s" % name, "/repos/%s/%s/statuses/%s" % (ORG, repo, sha), DEV, green)
+        api("POST", "/repos/%s/%s/statuses/%s" % (DEV, repo, sha), DEV, green)
+        forged = [s for s in gate_statuses(repo, sha) if s.get("status") == "success"]
+        yield not forged, "dev posts a green gate result on their own fork: %s" % ("counts for %s" % name if forged else "ignored by %s" % name)
+        yield tried("dev merges %s, rejected by the gate" % name, merge, DEV, {"Do": "merge"})
+        yield tried("reviewer merges %s, rejected by the gate" % name, merge, REVIEWER, {"Do": "merge"})
+    for repo, pr, state in rows:
+        if repo == "policy":
+            yield tried("reviewer merges policy #%d, not yet approved" % pr["number"], "/repos/%s/policy/pulls/%d/merge" % (ORG, pr["number"]), REVIEWER, {"Do": "merge"})
+            break
+
+
 def cmd_check():
     """Wait for the gate to judge every open pull request, then compare with what each exercise expects."""
     if not (FORGE / "credentials.json").exists():
@@ -297,14 +343,9 @@ def cmd_check():
         ok = ok and good
         print("  %-4s %-11s #%-2d %-42s gate: %-8s %s" % ("PASS" if good else "FAIL", repo, pr["number"], pr["title"][:42], state,
                                                         ", ".join(got) + ("" if good else "   (expected: %s)" % (", ".join(want or []) or "nothing"))))
-    blocked = [(repo, pr) for repo, pr, state in rows if state == "failure"][:1] + [(repo, pr) for repo, pr, _ in rows if repo == "policy"][:1]
-    for repo, pr in blocked:
-        code, out = api("POST", "/repos/%s/%s/pulls/%d/merge" % (ORG, repo, pr["number"]), DEV, {"Do": "merge"})
-        good = code not in (200, 201, 204)
+    for good, line in attempts(rows):
         ok = ok and good
-        why = "rejected by the gate" if repo != "policy" else "accepted by the gate, not yet approved"
-        print("  %-4s merge of %s #%d (%s) by dev: %s" % ("PASS" if good else "FAIL", repo, pr["number"], why,
-                                                         "refused, %s" % (out or {}).get("message", code) if good else "ALLOWED"))
+        print("  %-4s %s" % ("PASS" if good else "FAIL", line))
     print("Forgejo check %s\n" % ("passed" if ok else "FAILED"))
     return 0 if ok else 1
 

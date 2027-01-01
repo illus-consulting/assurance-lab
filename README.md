@@ -92,7 +92,7 @@ If any check fails, git refuses the push.
 - Three model checks that evaluate each Lean model on inputs the policy repo lists and confirm the Go function gives the same answers.
 - A running app: an ingest API, a queue, a trip processor started once per message, a prediction service, a sharing service and a gateway with a GraphQL API and a web page. Stores are folders of JSON files.
 - An interactive guide that draws the architecture from the CALM files and asks you to predict which check rejects each change.
-- An optional Forgejo chapter (`FORGE.md`): the gate as a required status on pull requests, with a second reviewer for policy changes.
+- An optional Forgejo chapter (`FORGE.md`): the gate as a required status on pull requests from forks, with a reviewer who merges and approves policy changes.
 
 ## Running without Docker
 

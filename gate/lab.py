@@ -76,6 +76,7 @@ def run_tool(image, argv, work, subdir="."):
     else:
         cmd, cwd = argv, str(Path(work) / subdir)
         env = dict(os.environ, LAB_STATE=str(STATE),
+                   LAB_TLA_JAR=os.environ.get("LAB_TLA_JAR", str(LAB / ".lab" / "tools" / "tla2tools.jar")),
                    PATH=str(LAB / "gate" / "native-bin") + os.pathsep + os.environ.get("PATH", ""))
     try:
         r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=1200)
